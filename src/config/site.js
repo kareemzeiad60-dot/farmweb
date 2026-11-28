@@ -1,7 +1,7 @@
 // Details shown on about.html (About, Plans, Privacy Policy, Terms of Use, Contact).
 // Fill in operatorName and contactEmail before sharing the page publicly.
 window.FIELDWISE_SITE = {
-  operatorName: "", // person or company that runs this site, e.g. "Green Valley Farms"
+  operatorName: "KMgroub", // person or company that runs this site, e.g. "Green Valley Farms"
   contactEmail: "", // where people can reach you about privacy, support or account deletion
   lastUpdated: "2026-11-28", // update when you change the policies (YYYY-MM-DD)
   // Fieldwise does not take payments yet. Edit these cards when you decide on paid plans.
