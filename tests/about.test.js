@@ -90,3 +90,33 @@ test("the app links to the policies", () => {
   const nav = fs.readFileSync(path.join(root, "src", "ui", "navigation.js"), "utf8");
   assert.match(nav, /href="about\.html"/);
 });
+
+test("the policy headings become an 'On this page' menu", async () => {
+  const window = await openAbout();
+  const { document } = window;
+  const headings = document.querySelectorAll("section.doc h3");
+  const links = document.querySelectorAll("#toc a");
+  assert.equal(headings.length, 20, "10 privacy + 10 terms sections");
+  assert.equal(links.length, headings.length);
+  assert.equal(document.querySelectorAll("#toc h4").length, 2);
+  for (const link of links) assert.ok(document.querySelector(link.getAttribute("href")), `target for ${link.textContent}`);
+  assert.equal(new Set([...headings].map((heading) => heading.id)).size, headings.length, "unique heading ids");
+  window.close();
+});
+
+test("content is visible without scroll observers (old browsers, no animation support)", async () => {
+  const window = await openAbout();
+  const { document } = window;
+  const hidden = [...document.querySelectorAll(".reveal")].filter((element) => !element.classList.contains("in"));
+  assert.equal(hidden.length, 0, "every .reveal element is revealed when IntersectionObserver is missing");
+  window.close();
+});
+
+test("animations are CSS/JS only, respect reduced motion and use no outside hosts", () => {
+  const css = fs.readFileSync(path.join(root, "styles", "about.css"), "utf8");
+  const html = fs.readFileSync(path.join(root, "about.html"), "utf8");
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /prefers-color-scheme: light/);
+  assert.match(css, /\.reveal-fallback/);
+  assert.doesNotMatch(css + html, /https?:\/\//, "no external URLs (fonts, scripts, images) in the page");
+});

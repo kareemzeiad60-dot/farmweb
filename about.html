@@ -3,18 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090A0B" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="description" content="About Fieldwise, plans, privacy policy and terms of use." />
     <title>About, plans and policies | Fieldwise</title>
     <link rel="stylesheet" href="styles/about.css" />
+    <script>
+      // Enables the scroll animations. If the page script fails to load, everything is shown after 2.5s.
+      document.documentElement.classList.add("js");
+      window.__revealFallback = setTimeout(function () { document.documentElement.classList.add("reveal-fallback"); }, 2500);
+    </script>
   </head>
   <body>
-    <header class="site-header">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <header class="site-header" id="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="about.html" aria-label="Fieldwise">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25h20M8 25c0-7 3-13 12-18M10 19c4 0 8-2 12-7M13 13c0-3-1-5-3-7M17 25v-6" /></svg>
-          <span>Fieldwise</span>
-        </a>
+        <a class="brand" href="about.html" aria-label="Fieldwise"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25h20M8 25c0-7 3-13 12-18M10 19c4 0 8-2 12-7M13 13c0-3-1-5-3-7M17 25v-6" /></svg><span>Fieldwise</span></a>
         <nav class="site-nav" aria-label="Page sections">
           <a href="#about">About</a>
           <a href="#plans">Plans</a>
@@ -22,37 +28,83 @@
           <a href="#terms">Terms</a>
           <a href="#contact">Contact</a>
         </nav>
-        <a class="button" href="index.html">Open the app</a>
+        <a class="btn btn-primary btn-sm" href="index.html">Open the app</a>
       </div>
     </header>
 
-    <main class="wrap">
+    <main>
       <section class="hero" id="about" aria-labelledby="about-title">
-        <p class="eyebrow">ABOUT FIELDWISE</p>
-        <h1 id="about-title">A simple workspace for running your farm</h1>
-        <p class="lead">Fieldwise keeps your fields, crops, bees, animals, machines, money and people in one place, so the whole team works from the same records. It is designed with farms in Egypt’s Nile Delta in mind and works anywhere.</p>
-        <div class="feature-grid">
-          <article class="card"><h3>Crops</h3><p>Fields, crops and planting seasons.</p></article>
-          <article class="card"><h3>Apiary</h3><p>Hives, colonies, inspections and honey harvests.</p></article>
-          <article class="card"><h3>Livestock</h3><p>Animals, groups, grazing fields and feed mixtures.</p></article>
-          <article class="card"><h3>Equipment</h3><p>Tractors, machinery and implements with warranty and service tracking.</p></article>
-          <article class="card"><h3>Finance</h3><p>Income and expenses linked to the work behind them.</p></article>
-          <article class="card"><h3>Team</h3><p>Invite managers, workers and viewers; assign tasks and track leave.</p></article>
-          <article class="card"><h3>Weather &amp; holidays</h3><p>Local weather and public holidays for your region.</p></article>
-          <article class="card"><h3>Your data, your choice</h3><p>Keep records in your browser only, or sign in to sync and share them.</p></article>
+        <div class="hero-bg" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+        <div class="wrap hero-inner">
+          <a class="pill-link rise" style="--i:0" href="#modules"><span class="dot"></span>New: equipment with warranty &amp; service tracking <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <h1 id="about-title" class="rise" style="--i:1">A simple workspace for <span class="grad">running your farm</span></h1>
+          <p class="lead rise" style="--i:2">Fieldwise keeps your fields, crops, bees, animals, machines, money and people in one place, so the whole team works from the same records. It is designed with farms in Egypt’s Nile Delta in mind and works anywhere.</p>
+          <div class="cta-row rise" style="--i:3">
+            <a class="btn btn-primary" href="index.html">Open the app <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            <a class="btn btn-ghost" href="#privacy">Read the policies</a>
+          </div>
+          <p class="fine rise" style="--i:4">Free today. No payment details are collected.</p>
+
+          <div class="mock reveal" aria-hidden="true">
+            <div class="mock-bar"><i></i><i></i><i></i><span>fieldwise — dashboard preview</span></div>
+            <div class="mock-body">
+              <div class="mock-stats">
+                <div class="mock-stat"><small>Crops</small><strong data-count="12">12</strong></div>
+                <div class="mock-stat"><small>Equipment</small><strong data-count="7">7</strong></div>
+                <div class="mock-stat"><small>Open tasks</small><strong data-count="5">5</strong></div>
+              </div>
+              <div class="mock-cols">
+                <ul class="mock-rows">
+                  <li><span>John Deere 5075E</span><em class="tag tag-amber">Warranty ends in 20 days</em></li>
+                  <li><span>Disc plough</span><em class="tag tag-green">Active</em></li>
+                  <li><span>Irrigation pump</span><em class="tag tag-red">Service overdue</em></li>
+                  <li><span>Honey extractor</span><em class="tag tag-green">Active</em></li>
+                </ul>
+                <div class="mock-chart">
+                  <small>Harvest this season</small>
+                  <div class="bars"><b class="bar" style="--h:38%;--d:0ms"></b><b class="bar" style="--h:62%;--d:70ms"></b><b class="bar" style="--h:48%;--d:140ms"></b><b class="bar" style="--h:82%;--d:210ms"></b><b class="bar" style="--h:70%;--d:280ms"></b><b class="bar" style="--h:94%;--d:350ms"></b></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <p class="note">Fieldwise is a record-keeping and planning tool. Its forecasts, reminders and summaries are there to help you, not to replace your own judgement or professional advice.</p>
       </section>
 
-      <section class="block" id="plans" aria-labelledby="plans-title">
-        <p class="eyebrow">PLANS &amp; SUBSCRIPTIONS</p>
-        <h2 id="plans-title">Pricing</h2>
-        <p class="lead">Fieldwise does not take payments yet, and no payment details are collected or stored.</p>
-        <div class="plan-grid" id="plan-grid"></div>
+      <div class="marquee" aria-label="What Fieldwise covers">
+        <ul class="marquee-track"><li>Crops</li><li>Apiary</li><li>Livestock</li><li>Equipment</li><li>Finance</li><li>Team</li><li>Tasks</li><li>Leave</li><li>Weather</li><li>Holidays</li><li>Warranty tracking</li><li>Service log</li><li>Exports</li></ul>
+        <ul class="marquee-track" aria-hidden="true"><li>Crops</li><li>Apiary</li><li>Livestock</li><li>Equipment</li><li>Finance</li><li>Team</li><li>Tasks</li><li>Leave</li><li>Weather</li><li>Holidays</li><li>Warranty tracking</li><li>Service log</li><li>Exports</li></ul>
+      </div>
+
+      <section class="section wrap" id="modules" aria-labelledby="modules-title">
+        <p class="eyebrow reveal">EVERYTHING IN ONE PLACE</p>
+        <h2 id="modules-title" class="reveal">Built for the whole farm</h2>
+        <p class="lead reveal">Switch modules on or off for each farm, and share them with the people who need them.</p>
+        <div class="bento" data-stagger>
+          <article class="card spot reveal span-2"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></span><h3>Crops</h3><p>Fields, crops and planting seasons.</p></article>
+          <article class="card spot reveal"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 8l3 1.7v3.6L12 15l-3-1.7V9.7z"/></svg></span><h3>Apiary</h3><p>Hives, colonies, inspections and honey harvests.</p></article>
+          <article class="card spot reveal"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="1.6"/><circle cx="16" cy="9" r="1.6"/><circle cx="12" cy="6" r="1.6"/><path d="M7 16c0-3 2-4 5-4s5 1 5 4c0 2-2 3-5 3s-5-1-5-3z"/></svg></span><h3>Livestock</h3><p>Animals, groups, grazing fields and feed mixtures.</p></article>
+          <article class="card spot reveal span-2"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><h3>Equipment</h3><p>Tractors, machinery and implements with warranty and service tracking.</p>
+            <div class="chips"><em class="tag tag-green">Warranty active</em><em class="tag tag-amber">Service due in 12 days</em><em class="tag tag-red">Overdue</em></div></article>
+          <article class="card spot reveal"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><h3>Finance</h3><p>Income and expenses linked to the work behind them.</p></article>
+          <article class="card spot reveal"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.3c3 0 5 2 5 5"/></svg></span><h3>Team</h3><p>Invite managers, workers and viewers; assign tasks and track leave.</p></article>
+          <article class="card spot reveal"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M9 2.5V4M3 8.5h1.5M4.8 4.3l1 1M13.2 4.3l-1 1"/><path d="M8 20h9a3.5 3.5 0 000-7 5 5 0 00-9.6 1.6A2.7 2.7 0 008 20z"/></svg></span><h3>Weather &amp; holidays</h3><p>Local weather and public holidays for your region.</p></article>
+          <article class="card spot reveal"><span class="ico-wrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Your data, your choice</h3><p>Keep records in your browser only, or sign in to sync and share them.</p></article>
+        </div>
+        <p class="note reveal">Fieldwise is a record-keeping and planning tool. Its forecasts, reminders and summaries are there to help you, not to replace your own judgement or professional advice.</p>
+      </section>
+
+      <section class="section wrap" id="plans" aria-labelledby="plans-title">
+        <p class="eyebrow reveal">PLANS &amp; SUBSCRIPTIONS</p>
+        <h2 id="plans-title" class="reveal">Pricing</h2>
+        <p class="lead reveal">Fieldwise does not take payments yet, and no payment details are collected or stored.</p>
+        <div class="plan-grid" id="plan-grid" data-stagger></div>
         <noscript><p class="note">Fieldwise is currently free to use. Paid plans are not available yet.</p></noscript>
       </section>
 
-      <section class="block prose" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap docs">
+        <aside class="toc" id="toc" aria-label="On this page"></aside>
+        <div class="docs-main">
+<section class="doc prose" id="privacy" aria-labelledby="privacy-title">
         <p class="eyebrow">PRIVACY POLICY</p>
         <h2 id="privacy-title">Privacy Policy</h2>
         <p class="meta">Last updated: <span data-site="lastUpdated">—</span></p>
@@ -115,7 +167,7 @@
         <p>If we change this policy we will update the date at the top. Significant changes will also be announced in the app.</p>
       </section>
 
-      <section class="block prose" id="terms" aria-labelledby="terms-title">
+<section class="doc prose" id="terms" aria-labelledby="terms-title">
         <p class="eyebrow">TERMS OF USE</p>
         <h2 id="terms-title">Terms of Use</h2>
         <p class="meta">Last updated: <span data-site="lastUpdated">—</span></p>
@@ -159,21 +211,32 @@
         <h3>10. Changes</h3>
         <p>We may update these terms. The date at the top shows the latest version, and continuing to use Fieldwise after a change means you accept it.</p>
       </section>
+        </div>
+      </div>
 
-      <section class="block" id="contact" aria-labelledby="contact-title">
-        <p class="eyebrow">CONTACT</p>
-        <h2 id="contact-title">Questions, requests and account deletion</h2>
-        <p class="lead">For privacy requests, account deletion, support, or to be told when paid plans launch, get in touch with <span data-site="operatorName">the operator of this site</span>.</p>
-        <p class="contact-line" data-contact-email hidden>Email: <a id="contact-link" href="#contact"></a></p>
-        <p class="note" data-no-contact>Use the contact details provided by the person who invited you to Fieldwise.</p>
+      <section class="section wrap" id="contact" aria-labelledby="contact-title">
+        <div class="cta-panel reveal">
+          <p class="eyebrow">CONTACT</p>
+          <h2 id="contact-title">Questions, requests and account deletion</h2>
+          <p class="lead">For privacy requests, account deletion, support, or to be told when paid plans launch, get in touch with <span data-site="operatorName">the operator of this site</span>.</p>
+          <p class="contact-line" data-contact-email hidden>Email: <a id="contact-link" href="#contact"></a></p>
+          <p class="note" data-no-contact>Use the contact details provided by the person who invited you to Fieldwise.</p>
+          <div class="cta-row"><a class="btn btn-primary" href="index.html">Open the app <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <span>© <span id="year"></span> Fieldwise</span>
-        <span><a href="#privacy">Privacy Policy</a> · <a href="#terms">Terms of Use</a> · <a href="index.html">Open the app</a></span>
+      <div class="wrap footer-grid">
+        <div>
+          <a class="brand" href="about.html" aria-label="Fieldwise"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25h20M8 25c0-7 3-13 12-18M10 19c4 0 8-2 12-7M13 13c0-3-1-5-3-7M17 25v-6" /></svg><span>Fieldwise</span></a>
+          <p class="fine">A simple workspace for running your farm.</p>
+        </div>
+        <nav aria-label="Product"><h4>Product</h4><a href="index.html">Open the app</a><a href="#modules">Modules</a><a href="#plans">Plans</a></nav>
+        <nav aria-label="Legal"><h4>Legal</h4><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a></nav>
+        <nav aria-label="Company"><h4>Contact</h4><a href="#contact">Get in touch</a></nav>
       </div>
+      <div class="wrap footer-bottom"><span>© <span id="year"></span> Fieldwise</span></div>
     </footer>
 
     <script src="src/config/site.js"></script>
