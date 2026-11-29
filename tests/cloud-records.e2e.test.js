@@ -53,7 +53,7 @@ test('app reads and writes the per-resource tables (jsdom, fake Supabase)', { ti
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => errors.push(e.message));
   vc.on("error", (e) => errors.push(String(e)));
-  const dom = await JSDOM.fromFile(path.join(root, "index.html"), {
+  const dom = await JSDOM.fromFile(path.join(root, "app.html"), {
     runScripts: "dangerously", resources: new Loader(), pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) { w.supabase = { createClient: () => fakeClient() }; w.fetch = () => Promise.reject(new Error("offline")); w.scrollTo = () => {}; w.confirm = () => true; },
   });

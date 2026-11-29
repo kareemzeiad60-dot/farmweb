@@ -6,8 +6,9 @@ A farm workspace for crops, apiary, livestock, equipment, finance and farm manag
 ## Project layout
 
 ```
-index.html                 entry page (loads the scripts below in order)
-about.html                 standalone About / Plans / Privacy Policy / Terms / Contact page
+index.html                 landing page: About / Plans / Privacy Policy / Terms / Contact (the site root)
+app.html                   the app itself (loads the scripts below in order)
+about.html                 redirect to index.html, so old links keep working
 src/
   config/                  supabase-config.js, modules.js (nav groups), regions.js,
                            site.js (operator, contact email, plans shown on about.html)
@@ -23,7 +24,8 @@ src/
   actions/                 records.js (save / delete / import / export), team.js, tasks.js
   utils/helpers.js
   main.js                  event wiring and app start
-styles/                    app.css, tailwind.input.css, tailwind.css (generated)
+styles/                    app.css + tailwind.css (base), vercel.css (look and motion layer, loaded last),
+                           tailwind.input.css, about.css (landing page)
 supabase/migrations/       001_core.sql, 002_domain_tables.sql, 003_migrate_legacy_records.sql,
                            004_team_invitations.sql, 005_equipment.sql
 scripts/generate-sql.js    generates 002 and 003 from src/data/db-schema.js
@@ -32,7 +34,7 @@ tests/                     node:test unit tests
 ```
 
 The files in `src/` are classic scripts that share one global scope, so **order matters**: when you
-add a file, add its `<script>` tag to `index.html` in the right place (config, data, state, services,
+add a file, add its `<script>` tag to `app.html` in the right place (config, data, state, services,
 ui, actions, main).
 
 ## Run locally
@@ -41,7 +43,8 @@ ui, actions, main).
 python3 -m http.server 8000     # or: npx serve
 ```
 
-Open http://localhost:8000. Without Supabase the app works from browser storage.
+Open http://localhost:8000 for the landing page; the app is at http://localhost:8000/app.html.
+Without Supabase the app works from browser storage.
 
 ## Database (Supabase)
 
@@ -135,12 +138,19 @@ Supabase client (data loading and saving, roles, invitations, My tasks). The SQL
 on PostgreSQL (migrations 001-004, RLS and the team functions) but those checks are not part of
 `npm test`.
 
-## About, plans and policies
+## Landing page, plans and policies
 
-`about.html` is a public page (no sign-in needed) with About, Plans, Privacy Policy, Terms of Use
-and Contact. It is linked from the sign-in screen and from Support → "About & policies".
+`index.html` is the site root. Visitors see the landing page first (About, Plans, Privacy Policy, Terms
+of Use, Contact); "Get started" opens the sign-up form (`app.html?mode=signup`) and "Sign in" opens the
+app. Visitors who already have a saved session see a "Dashboard" button instead. To send them straight
+to the app, set `autoOpenAppWhenSignedIn: true` in `src/config/site.js`.
 
-Before sharing it, open `src/config/site.js` and set `operatorName` and `contactEmail`, and update
+E-mail confirmation and invitation links land on the site root (Supabase "Site URL"); the landing page
+passes them on to `app.html` with their tokens, so nothing needs to change in Supabase. The old
+`about.html` URL redirects to `index.html`. The policy links in the app point at `index.html#privacy`
+and `index.html#terms`.
+
+Before sharing the site, open `src/config/site.js` and set `operatorName` and `contactEmail`, and update
 `lastUpdated` whenever you change the policies. Edit the `plans` there once you decide on
 subscriptions: Fieldwise does not process payments, so the page says nothing is charged yet.
 
@@ -149,6 +159,14 @@ Open-Meteo for weather and place search; Nager.Date for holidays; jsDelivr for t
 no analytics or advertising). A test fails if the app starts contacting a new outside host that the
 privacy policy does not mention. They are a starting template, not legal advice: have them reviewed
 for your country and business before relying on them.
+
+## Look and feel
+
+The landing page follows the system light/dark setting. The app is dark only: `styles/vercel.css` sits
+on top of `app.css` and `tailwind.css` and restyles them (black surfaces, hairline borders, white primary
+buttons, mono labels) and adds the motion: a short entrance animation when you open a page, hover and
+focus transitions, menu and toast animations. It is skipped for visitors who ask their system for
+reduced motion. Keep new components on the existing CSS variables so they inherit the look.
 
 ## Security notes
 

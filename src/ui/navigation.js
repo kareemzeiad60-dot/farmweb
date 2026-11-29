@@ -40,7 +40,7 @@ function renderNavigation(activeId) {
           }
           if (id === "about-policies") {
             // A separate static page (works without signing in), so a normal link, not a route.
-            return `<a class="nav-link" href="about.html" data-route="about-policies">
+            return `<a class="nav-link" href="index.html" data-route="about-policies">
               <span class="nav-icon" aria-hidden="true">§</span><span>About &amp; policies</span>
             </a>`;
           }

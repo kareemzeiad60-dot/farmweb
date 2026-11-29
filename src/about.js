@@ -1,11 +1,42 @@
-// about.html behaviour: fills the page from src/config/site.js, builds the "On this page" menu, and
-// runs the scroll animations. Everything degrades to a normal static page if something is missing.
+// Landing page (index.html) behaviour: forwards sign-in e-mail links to the app, shows the right
+// buttons for visitors who are / are not signed in, fills the page from src/config/site.js, builds the
+// "On this page" menu and runs the scroll animations. Degrades to a plain static page if anything fails.
 (function () {
   "use strict";
 
   const doc = document;
   const root = doc.documentElement;
   const site = window.FIELDWISE_SITE || {};
+
+  // E-mail confirmation and invitation links open the site root. Hand them to the app untouched.
+  const callbackPattern = /access_token=|refresh_token=|token_hash=|[?&#]code=|[?&#]error(_description)?=|type=(signup|invite|recovery|magiclink|email_change)/;
+  const callbackTarget = (search, hash) => (callbackPattern.test(`${search}${hash}`) ? `app.html${search}${hash}` : null);
+  window.FIELDWISE_LANDING = { callbackTarget };
+  const target = callbackTarget(window.location.search, window.location.hash);
+  if (target) {
+    window.location.replace(target);
+    return;
+  }
+
+  // Signed-in visitors (a saved Supabase session in this browser) get a Dashboard button.
+  const hasStoredSession = () => {
+    try {
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (!/^sb-.+-auth-token$/.test(key)) continue;
+        const session = JSON.parse(window.localStorage.getItem(key));
+        if (session && (session.refresh_token || (session.expires_at && session.expires_at * 1000 > Date.now()))) return true;
+      }
+    } catch (error) { /* storage unavailable: treat as signed out */ }
+    return false;
+  };
+  const signedIn = hasStoredSession();
+  doc.querySelectorAll('[data-auth="in"]').forEach((element) => { element.hidden = !signedIn; });
+  doc.querySelectorAll('[data-auth="out"]').forEach((element) => { element.hidden = signedIn; });
+  if (signedIn && site.autoOpenAppWhenSignedIn) {
+    window.location.replace("app.html");
+    return;
+  }
   const reduceMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canObserve = "IntersectionObserver" in window;
   const raf = typeof window.requestAnimationFrame === "function"

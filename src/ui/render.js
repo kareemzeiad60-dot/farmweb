@@ -4,6 +4,8 @@ function renderNotFound() {
   return `<section class="panel-card empty-state"><span class="empty-symbol">?</span><h1>Page not found</h1><p>That section is not part of this workspace.</p><a class="button button-green" href="#/">Return to dashboard</a></section>`;
 }
 
+let lastRenderedRoute = null;
+
 function render() {
   const route = getRoute();
   const active = route.resource || route.page;
@@ -19,6 +21,14 @@ function render() {
   else if (route.page === "my-tasks") page = renderMyTasks();
   else page = renderNotFound();
   main.innerHTML = renderInvitationBanner() + page;
+  // Play the entrance animation when the page changes, not on every data refresh.
+  const routeKey = location.hash || "#/";
+  if (routeKey !== lastRenderedRoute) {
+    lastRenderedRoute = routeKey;
+    main.classList.remove("page-enter");
+    void main.offsetWidth;
+    main.classList.add("page-enter");
+  }
   const pageTitles = { form: "Record", "help-center": "Help center", "farm-profile": "Farm profile", "my-tasks": "My tasks" };
   document.title = route.page === "dashboard" ? "Dashboard | Fieldwise" : `${pageTitles[route.page] || resourceById.get(route.resource)?.nav || "Workspace"} | Fieldwise`;
   profileMenu.hidden = true;

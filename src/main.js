@@ -215,6 +215,8 @@ document.querySelector("#export-data").addEventListener("click", () => {
 });
 document.querySelector("#sidebar-export").addEventListener("click", exportData);
 document.querySelector("#auth-toggle-link").addEventListener("click", toggleAuthMode);
+// app.html?mode=signup (from the landing page) opens the sign-up form.
+if (new URLSearchParams(window.location.search).get("mode") === "signup") toggleAuthMode();
 authForm.addEventListener("submit", (event) => { void handleAuthSubmit(event); });
 signOutButton.addEventListener("click", () => { void logoutFarm(); });
 importLocalDataButton.addEventListener("click", () => {
