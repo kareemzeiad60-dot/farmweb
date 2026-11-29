@@ -7,6 +7,15 @@ const { JSDOM } = require("jsdom");
 const root = path.join(__dirname, "..");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Loads the page markup and runs about.js with a given config, independent of src/config/site.js.
+function loadWithSite(site) {
+  const html = fs.readFileSync(path.join(root, "about.html"), "utf8");
+  const { window } = new JSDOM(html, { runScripts: "outside-only", url: "file:///about.html" });
+  window.FIELDWISE_SITE = site;
+  window.eval(fs.readFileSync(path.join(root, "src", "about.js"), "utf8"));
+  return window;
+}
+
 async function openAbout(site) {
   const dom = await JSDOM.fromFile(path.join(root, "about.html"), {
     runScripts: "dangerously", resources: "usable",
@@ -28,21 +37,39 @@ test("about page has every section and working in-page links", async () => {
   window.close();
 });
 
-test("plans, date and year are filled from src/config/site.js", async () => {
-  const window = await openAbout();
+test("plans, date and year are filled from the site config", () => {
+  const window = loadWithSite({
+    lastUpdated: "2026-11-28",
+    plans: [
+      { name: "Free", price: "Free", note: "No payment required", status: "Available now", features: ["A", "B"], cta: { label: "Open Fieldwise", href: "index.html" } },
+      { name: "Paid plans", price: "Later", status: "Planned", features: ["C"] },
+    ],
+  });
   const { document } = window;
   const plans = [...document.querySelectorAll("#plan-grid .plan")];
-  assert.equal(plans.length, window.FIELDWISE_SITE.plans.length);
+  assert.equal(plans.length, 2);
   assert.match(plans[0].textContent, /Free/);
   assert.match(plans[0].textContent, /No payment required/);
-  assert.match(plans[1].textContent, /Not available yet/);
-  assert.match(document.querySelector('[data-site="lastUpdated"]').textContent, /2026/);
+  assert.equal(plans[0].querySelectorAll("li").length, 2);
+  assert.equal(plans[0].querySelector("a").getAttribute("href"), "index.html");
+  assert.equal(plans[1].querySelector("a"), null);
+  assert.match(document.querySelector('[data-site="lastUpdated"]').textContent, /28 November 2026|November 28, 2026/);
   assert.equal(document.querySelector("#year").textContent, String(new Date().getFullYear()));
   window.close();
 });
 
-test("without contact details the page does not show an empty email", async () => {
+test("the shipped site config has at least one plan and a valid date", async () => {
   const window = await openAbout();
+  const site = window.FIELDWISE_SITE;
+  assert.ok(site.plans.length >= 1);
+  assert.equal(document_plan_count(window), site.plans.length);
+  assert.ok(!Number.isNaN(new Date(`${site.lastUpdated}T00:00:00`).getTime()));
+  window.close();
+});
+function document_plan_count(window) { return window.document.querySelectorAll("#plan-grid .plan").length; }
+
+test("without contact details the page does not show an empty email", () => {
+  const window = loadWithSite({ operatorName: "", contactEmail: "", lastUpdated: "2026-11-28", plans: [] });
   const { document } = window;
   assert.equal(document.querySelector("[data-contact-email]").hidden, true);
   assert.equal(document.querySelector("[data-no-contact]").hidden, false);
@@ -89,4 +116,34 @@ test("the app links to the policies", () => {
   assert.match(index, /href="about\.html#privacy"/);
   const nav = fs.readFileSync(path.join(root, "src", "ui", "navigation.js"), "utf8");
   assert.match(nav, /href="about\.html"/);
+});
+
+test("the policy headings become an 'On this page' menu", async () => {
+  const window = await openAbout();
+  const { document } = window;
+  const headings = document.querySelectorAll("section.doc h3");
+  const links = document.querySelectorAll("#toc a");
+  assert.equal(headings.length, 20, "10 privacy + 10 terms sections");
+  assert.equal(links.length, headings.length);
+  assert.equal(document.querySelectorAll("#toc h4").length, 2);
+  for (const link of links) assert.ok(document.querySelector(link.getAttribute("href")), `target for ${link.textContent}`);
+  assert.equal(new Set([...headings].map((heading) => heading.id)).size, headings.length, "unique heading ids");
+  window.close();
+});
+
+test("content is visible without scroll observers (old browsers, no animation support)", async () => {
+  const window = await openAbout();
+  const { document } = window;
+  const hidden = [...document.querySelectorAll(".reveal")].filter((element) => !element.classList.contains("in"));
+  assert.equal(hidden.length, 0, "every .reveal element is revealed when IntersectionObserver is missing");
+  window.close();
+});
+
+test("animations are CSS/JS only, respect reduced motion and use no outside hosts", () => {
+  const css = fs.readFileSync(path.join(root, "styles", "about.css"), "utf8");
+  const html = fs.readFileSync(path.join(root, "about.html"), "utf8");
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /prefers-color-scheme: light/);
+  assert.match(css, /\.reveal-fallback/);
+  assert.doesNotMatch(css + html, /https?:\/\//, "no external URLs (fonts, scripts, images) in the page");
 });
