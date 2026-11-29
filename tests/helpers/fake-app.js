@@ -62,7 +62,7 @@ async function openApp({ role = "owner", tables = {}, missingTables = [] } = {})
   const errors = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (error) => errors.push(error.message));
-  const dom = await JSDOM.fromFile(path.join(root, "index.html"), {
+  const dom = await JSDOM.fromFile(path.join(root, "app.html"), {
     runScripts: "dangerously", resources: new Loader(), pretendToBeVisual: true, virtualConsole,
     beforeParse(window) {
       window.supabase = { createClient: () => client };
