@@ -164,9 +164,14 @@ for your country and business before relying on them.
 
 The landing page follows the system light/dark setting. The app is dark only: `styles/vercel.css` sits
 on top of `app.css` and `tailwind.css` and restyles them (black surfaces, hairline borders, white primary
-buttons, mono labels) and adds the motion: a short entrance animation when you open a page, hover and
-focus transitions, menu and toast animations. It is skipped for visitors who ask their system for
-reduced motion. Keep new components on the existing CSS variables so they inherit the look.
+buttons, mono labels) and adds the motion: a short entrance animation when you open a page, stat numbers
+that count up (dashboard cards and list summaries), hover and focus transitions, menu and toast
+animations. It is skipped for visitors who ask their system for reduced motion.
+
+The count-up (`src/ui/count-up.js`) never changes the number in the page: the real text stays for screen
+readers and tests, and a CSS counter draws the 0 to N animation on top. It only runs in browsers that
+support animating registered CSS properties, and only when the route changes, so data refreshes do not
+replay it. Keep new components on the existing CSS variables so they inherit the look.
 
 ## Security notes
 

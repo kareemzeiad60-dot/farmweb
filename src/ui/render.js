@@ -28,6 +28,7 @@ function render() {
     main.classList.remove("page-enter");
     void main.offsetWidth;
     main.classList.add("page-enter");
+    animateCounts(main);
   }
   const pageTitles = { form: "Record", "help-center": "Help center", "farm-profile": "Farm profile", "my-tasks": "My tasks" };
   document.title = route.page === "dashboard" ? "Dashboard | Fieldwise" : `${pageTitles[route.page] || resourceById.get(route.resource)?.nav || "Workspace"} | Fieldwise`;
