@@ -188,6 +188,13 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 #invite-form { max-width: none; }
 #invite-form .card-heading { margin-bottom: 18px; }
 
+/* ---------- count-up: the real number stays in the DOM, a CSS counter animates on top ---------- */
+@property --vc-num { syntax: "<integer>"; initial-value: 0; inherits: false; }
+.vc-count { --vc-num: var(--vc-to, 0); position: relative; display: inline-block; color: transparent !important; counter-reset: vc-n var(--vc-num); animation: vc-count 1.3s var(--vc-ease) var(--vc-count-delay, 0ms) both; font-variant-numeric: tabular-nums; }
+.stat-value.vc-count { display: block; }
+.vc-count::after { content: counter(vc-n); position: absolute; left: 0; top: 0; color: var(--vc-strong); white-space: nowrap; }
+@keyframes vc-count { from { --vc-num: 0; } }
+
 /* ---------- page entrance (class set by render() when the route changes) ---------- */
 .page-enter > * { animation: vc-rise 0.55s var(--vc-ease) both; }
 .page-enter > *:nth-child(2) { animation-delay: 50ms; }
@@ -213,5 +220,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .vc-count { color: inherit !important; }
+  .vc-count::after { content: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
