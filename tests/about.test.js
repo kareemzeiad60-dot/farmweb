@@ -105,7 +105,9 @@ test("privacy policy names every outside service the app really contacts", () =>
     assert.ok(html.includes(name), `privacy policy mentions ${name}`);
   }
   // Any host the app contacts must be on the list above.
-  const found = new Set([...sources.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((match) => match[1].toLowerCase()));
+  // XML namespace identifiers inside the .xlsx writer look like URLs but are never requested.
+  const namespaceIdentifiers = new Set(["schemas.openxmlformats.org"]);
+  const found = new Set([...sources.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((match) => match[1].toLowerCase()).filter((host) => !namespaceIdentifiers.has(host)));
   for (const host of found) {
     assert.ok(Object.keys(hosts).some((known) => host === known || host.endsWith(`.${known}`)), `unlisted external host: ${host}`);
   }

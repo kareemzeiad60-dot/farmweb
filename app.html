@@ -30,9 +30,10 @@
           <span class="avatar avatar-small" id="profile-menu-avatar">A</span>
           <span><strong id="account-name">Local workspace</strong><small id="account-role">Saved in this browser</small></span>
         </div>
-        <button type="button" id="import-local-data" hidden>Import this browser's local records</button>
-        <button type="button" id="export-data">Export data</button>
-        <button type="button" id="import-data">Import JSON data</button>
+        <button type="button" id="export-excel"><strong>Export to Excel</strong><small>All your records as an .xlsx file</small></button>
+        <button type="button" id="export-data"><strong>Download a backup</strong><small>Everything in one JSON file you can restore later</small></button>
+        <button type="button" id="import-data"><strong>Restore from a backup</strong><small>Load a JSON backup file</small></button>
+        <button type="button" id="import-local-data" hidden><strong>Move this browser's records to your account</strong><small>Copies what you saved here before signing in</small></button>
         <button type="button" id="sign-out" hidden>Sign out</button>
       </div>
     </header>
@@ -48,7 +49,7 @@
       <div class="sidebar-footer">
         <span class="avatar sidebar-avatar" id="sidebar-avatar">A</span>
         <span><strong id="sidebar-account-name">Local workspace</strong><small id="sidebar-account-role">Saved in this browser</small></span>
-        <button class="sidebar-export" id="sidebar-export" type="button" aria-label="Export all farm data" title="Export all farm data">
+        <button class="sidebar-export" id="sidebar-export" type="button" aria-label="Export to Excel" title="Export to Excel">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3" /></svg>
         </button>
       </div>
@@ -111,6 +112,7 @@
     <script src="src/state/defaults.js"></script>
     <script src="src/state/state.js"></script>
     <script src="src/state/permissions.js"></script>
+    <script src="src/services/xlsx.js"></script>
     <script src="src/services/records-db.js"></script>
     <script src="src/services/store.js"></script>
     <script src="src/services/auth.js"></script>
@@ -133,6 +135,7 @@
     <script src="src/ui/my-tasks.js"></script>
     <script src="src/ui/render.js"></script>
     <script src="src/actions/records.js"></script>
+    <script src="src/actions/excel.js"></script>
     <script src="src/actions/team.js"></script>
     <script src="src/actions/tasks.js"></script>
     <script src="src/main.js"></script>

@@ -97,7 +97,7 @@ function renderList(resource) {
             <button class="toolbar-button" type="button" data-action="toggle-column-menu" aria-expanded="false" aria-controls="record-column-menu">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></svg><span>Columns</span>
             </button>
-            <button class="button button-quiet button-export" type="button" data-action="export-current" data-resource="${resource.id}">Export section</button>
+            <button class="button button-quiet button-export" type="button" data-action="export-excel" data-resource="${resource.id}" title="Download this section as an Excel file">Export to Excel</button>
             <span class="record-count">${records.length} ${records.length === 1 ? "record" : "records"}</span>
           </div>
           <div class="toolbar-menu" id="record-filter-menu" hidden>${filterMenu}</div>

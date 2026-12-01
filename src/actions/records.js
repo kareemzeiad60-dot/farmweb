@@ -73,15 +73,8 @@ function exportData(resourceId) {
     records: resourceId ? { [resourceId]: store[resourceId] } : store,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = resourceId ? `fieldwise-${resourceId}.json` : "fieldwise-workspace.json";
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast("Workspace export downloaded.");
+  downloadFile(blob, resourceId ? `fieldwise-${resourceId}.json` : "fieldwise-workspace.json");
+  showToast("Backup file downloaded.");
 }
 
 async function importData(file) {

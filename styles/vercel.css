@@ -156,6 +156,10 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 .profile-menu:not([hidden]), .farm-popover:not([hidden]), .toolbar-menu:not([hidden]) { animation: vc-pop 0.18s var(--vc-ease) both; transform-origin: top right; }
 .profile-menu button, .farm-option { border-radius: 8px; transition: background 0.15s; }
 .profile-menu button:hover, .farm-option:hover { background: var(--vc-surface-3); }
+.profile-menu button { display: block; width: 100%; text-align: left; }
+.profile-menu button strong { display: block; color: var(--vc-strong); font-size: 13px; font-weight: 550; line-height: 1.35; }
+.profile-menu button small { display: block; margin-top: 1px; color: var(--vc-muted-2); font-size: 11.5px; line-height: 1.35; }
+.profile-menu #sign-out { color: var(--vc-muted); font-size: 13px; }
 .toast { border: 1px solid var(--vc-border-strong); border-radius: 10px; background: var(--vc-surface); color: var(--vc-text); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7); transition: opacity 0.3s, transform 0.4s var(--vc-ease); transform: translateY(12px) scale(0.98); }
 .toast.visible { transform: none; }
 .toast.toast-success { border-color: rgba(52, 211, 153, 0.4); background: #06150f; color: var(--vc-accent); }

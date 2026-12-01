@@ -63,6 +63,23 @@ function pluralDays(days) {
   return `${days} ${days === 1 ? "day" : "days"}`;
 }
 
+function warrantyText(record) {
+  const warranty = warrantyState(record);
+  if (warranty.key === "none") return "";
+  if (warranty.key === "expired") return `Expired ${warranty.date}`;
+  if (warranty.key === "expiring") return warranty.days === 0 ? "Expires today" : `Expires in ${pluralDays(warranty.days)} (${warranty.date})`;
+  return `Active until ${warranty.date}`;
+}
+
+function nextServiceText(record) {
+  const service = serviceState(record, store["equipment-services"]);
+  if (service.key === "none") return "";
+  const when = service.date ? ` (${service.date})` : "";
+  if (service.key === "overdue") return service.byHours && !(service.days !== null && service.days < 0) ? "Overdue by engine hours" : `Overdue${when}`;
+  if (service.key === "soon") return service.days === 0 ? "Due today" : `Due in ${pluralDays(service.days)}${when}`;
+  return service.date;
+}
+
 function renderWarrantyCell(record) {
   const warranty = warrantyState(record);
   if (warranty.key === "none") return "—";
