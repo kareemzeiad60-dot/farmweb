@@ -17,11 +17,11 @@ src/
     resources/             list columns + form fields, one file per module
   state/                   defaults.js (profile/region defaults), state.js (DOM refs + shared state),
                            permissions.js (what each role may do)
-  services/                records-db.js (record <-> table row mapping), store.js, auth.js, farms.js,
-                           team.js, weather.js, holidays.js, location.js, supabase.js
+  services/                records-db.js (record <-> table row mapping), xlsx.js (Excel writer), store.js,
+                           auth.js, farms.js, team.js, weather.js, holidays.js, location.js, supabase.js
   ui/                      navigation, dashboard, list, form, help, farm-profile, team, my-tasks,
                            equipment (warranty / service logic), render, chrome
-  actions/                 records.js (save / delete / import / export), team.js, tasks.js
+  actions/                 records.js (save / delete / import / JSON backup), excel.js, team.js, tasks.js
   utils/helpers.js
   main.js                  event wiring and app start
 styles/                    app.css + tailwind.css (base), vercel.css (look and motion layer, loaded last),
@@ -137,6 +137,24 @@ Unit tests cover the record <-> row mapping; jsdom end-to-end tests run the real
 Supabase client (data loading and saving, roles, invitations, My tasks). The SQL itself was verified
 on PostgreSQL (migrations 001-004, RLS and the team functions) but those checks are not part of
 `npm test`.
+
+## Exporting and backing up data
+
+The account menu (top right) has:
+
+- **Export to Excel** – all your records as an `.xlsx` workbook: a Summary sheet, then one sheet per
+  section that has records. Relations show names instead of ids (a crop's field, a service's machine),
+  dates are real Excel dates, money has a number format, equipment sheets add *Warranty status* and
+  *Next service* columns, and each sheet has a frozen header row and filters. Every list page also has an
+  **Export to Excel** button for just that section (header-only when it is empty). The download button at
+  the bottom of the sidebar does the same as the menu item. Anyone who can see the data can export it.
+- **Download a backup** – everything in one JSON file that can be restored later.
+- **Restore from a backup** – loads such a JSON file.
+- **Move this browser's records to your account** – shown when signed in; copies records you saved in this
+  browser before creating an account.
+
+The workbook is built in the browser by `src/services/xlsx.js` (no library, nothing is uploaded). Text is
+always written as text cells, so a value such as `=1+1` can never run as a formula in Excel.
 
 ## Landing page, plans and policies
 
