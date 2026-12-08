@@ -16,7 +16,104 @@ const memoryBackups = []; // used when IndexedDB is unavailable (private windows
 const sessionBackedUpScopes = new Set();
 let autoBackupTimer = null;
 let autoBackupScheduledScope = null;
-let backupState = { scope: null, status: "idle", items: [], persistent: true, error: "" };
+let backupState = { scope: null, status: "idle", items: [], persistent: true, error: "", protectedFromClearing: null };
+
+// ---- Data-safety status shown to the user ----
+const fileBackupKey = "fieldwise-file-backup-v1"; // { [scope]: { downloadedAt, snoozedUntil } }
+const fileBackupReminderDays = 14;
+const fileBackupSnoozeDays = 7;
+let fileBackupMemory = {};
+let lastSavedAt = null; // when the last change was saved in this session
+
+function readFileBackupInfo() {
+  try {
+    return { ...fileBackupMemory, ...(JSON.parse(localStorage.getItem(fileBackupKey) || "{}") || {}) };
+  } catch (error) {
+    return { ...fileBackupMemory };
+  }
+}
+
+function writeFileBackupInfo(scope, patch) {
+  const all = readFileBackupInfo();
+  all[scope] = { ...(all[scope] || {}), ...patch };
+  fileBackupMemory = all;
+  try {
+    localStorage.setItem(fileBackupKey, JSON.stringify(all));
+  } catch (error) {
+    console.error("Could not remember the backup reminder.", error);
+  }
+}
+
+// Called whenever a backup file is downloaded for the current farm.
+function noteFileBackupDownloaded() {
+  const scope = backupScope();
+  if (!scope) return;
+  writeFileBackupInfo(scope, { downloadedAt: new Date().toISOString(), snoozedUntil: null });
+  render(); // hides the reminder and refreshes the status on the Backups page
+}
+
+function snoozeFileBackupReminder() {
+  const scope = backupScope();
+  if (scope) writeFileBackupInfo(scope, { snoozedUntil: new Date(Date.now() + fileBackupSnoozeDays * 864e5).toISOString() });
+}
+
+function lastFileBackupAt() {
+  const scope = backupScope();
+  return (scope && readFileBackupInfo()[scope]?.downloadedAt) || null;
+}
+
+// Local mode keeps the only copy in this browser, so remind the user to keep a file when there is data
+// and none was downloaded for a while. Cloud farms are already stored in the account.
+function shouldRemindFileBackup() {
+  const scope = backupScope();
+  if (!scope || isSupabaseMode || !canEditRecords()) return false;
+  if (!resources.some((resource) => store[resource.id].length)) return false;
+  const info = readFileBackupInfo()[scope] || {};
+  if (info.snoozedUntil && Date.parse(info.snoozedUntil) > Date.now()) return false;
+  return !info.downloadedAt || Date.now() - Date.parse(info.downloadedAt) > fileBackupReminderDays * 864e5;
+}
+
+// Ask the browser not to clear this site's data when it is short of space. true / false, or null if unknown.
+async function requestPersistentStorage() {
+  try {
+    if (!navigator.storage?.persist) return null;
+    if (await navigator.storage.persisted()) return true;
+    return Boolean(await navigator.storage.persist());
+  } catch (error) {
+    return null;
+  }
+}
+
+async function readStoragePersistence() {
+  try {
+    return navigator.storage?.persisted ? Boolean(await navigator.storage.persisted()) : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function noteSaved() {
+  lastSavedAt = new Date();
+  updateSaveStatus();
+}
+
+function formatClock(date) {
+  return date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
+function saveStatusText() {
+  const where = isSupabaseMode ? "Synced to your account" : "Saved in this browser";
+  return lastSavedAt ? `${where} · ${formatClock(lastSavedAt)}` : where;
+}
+
+function updateSaveStatus() {
+  const element = document.querySelector("#topbar-context");
+  if (!element) return;
+  element.innerHTML = `<span class="context-dot ${isSupabaseMode ? "" : "context-dot-local"}"></span>${escapeHtml(saveStatusText())}`;
+  element.title = isSupabaseMode
+    ? "Your records are stored in your account."
+    : "Your records are stored in this browser only. Download a backup file to keep a copy elsewhere.";
+}
 
 let autoBackupSettingInMemory = null; // used when localStorage cannot be read or written
 
@@ -171,22 +268,23 @@ function scheduleAutoBackup() {
 async function loadBackups() {
   const scope = backupScope();
   if (!scope) {
-    backupState = { scope: null, status: "idle", items: [], persistent: true, error: "" };
+    backupState = { scope: null, status: "idle", items: [], persistent: true, error: "", protectedFromClearing: null };
     return;
   }
-  if (backupState.scope !== scope) backupState = { scope, status: "loading", items: [], persistent: true, error: "" };
+  if (backupState.scope !== scope) backupState = { scope, status: "loading", items: [], persistent: true, error: "", protectedFromClearing: null };
   try {
     const db = await openBackupDatabase();
     const rows = (await backupRows(scope)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const protectedFromClearing = await readStoragePersistence();
     if (backupScope() !== scope) return;
     backupState = {
-      scope, status: "ready", persistent: Boolean(db), error: "",
+      scope, status: "ready", persistent: Boolean(db), error: "", protectedFromClearing,
       items: rows.map(({ payload, ...summary }) => summary),
     };
   } catch (error) {
     console.error("Could not read the browser backups.", error);
     if (backupScope() !== scope) return;
-    backupState = { scope, status: "error", items: [], persistent: true, error: error.message || "Backups could not be read." };
+    backupState = { scope, status: "error", items: [], persistent: true, error: error.message || "Backups could not be read.", protectedFromClearing: null };
   }
   if (getRoute().page === "backups") render();
 }
@@ -198,6 +296,7 @@ async function findBackup(id) {
 }
 
 async function backupNow() {
+  void requestPersistentStorage();
   const row = await saveBackup("manual");
   showToast(row ? "Backup saved in this browser." : "There are no records to back up yet.");
   await loadBackups();
@@ -210,6 +309,7 @@ async function downloadBackup(id) {
     return;
   }
   downloadFile(new Blob([JSON.stringify(row.payload, null, 2)], { type: "application/json" }), backupFileName());
+  noteFileBackupDownloaded();
   showToast("Backup file downloaded.");
 }
 

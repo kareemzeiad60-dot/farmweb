@@ -23,8 +23,7 @@ function updateAccountUi() {
   document.querySelector("#sidebar-avatar").textContent = initial;
   document.querySelectorAll(".farm-name-display").forEach((element) => { element.textContent = currentFarmName; });
   renderFarmPopover();
-  document.querySelector("#topbar-context").innerHTML = `<span class="context-dot"></span>${isSupabaseMode ? "Synced" : " Local preview · not synced"}`;
-  document.querySelector("#topbar-context .context-dot").classList.toggle("context-dot-local", !isSupabaseMode);
+  updateSaveStatus();
   signOutButton.hidden = !currentUser;
   importLocalDataButton.hidden = !currentUser;
 }

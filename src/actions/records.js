@@ -85,6 +85,7 @@ function backupFileName(resourceId) {
 function exportData(resourceId) {
   const blob = new Blob([JSON.stringify(buildWorkspaceExport(resourceId), null, 2)], { type: "application/json" });
   downloadFile(blob, backupFileName(resourceId));
+  if (!resourceId) noteFileBackupDownloaded();
   showToast("Backup file downloaded.");
 }
 
