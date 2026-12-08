@@ -239,3 +239,10 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 @media (max-width: 640px) {
   .profile-menu { right: 12px; }
 }
+
+/* A menu row that opens a page with more options shows an arrow on the right */
+.profile-menu > button.has-more { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.profile-menu .menu-copy { min-width: 0; }
+.profile-menu .menu-more { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--vc-surface-3); color: var(--vc-muted); transition: transform 0.15s, color 0.15s; }
+.profile-menu .menu-more svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.profile-menu > button.has-more:hover .menu-more { color: var(--vc-strong); transform: translateX(2px); }
