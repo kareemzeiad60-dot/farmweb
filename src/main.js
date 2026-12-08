@@ -90,6 +90,20 @@ document.addEventListener("click", (event) => {
     });
     return;
   }
+  const backupActions = {
+    "backup-now": () => backupNow(),
+    "restore-backup": () => restoreBackup(action.dataset.id),
+    "download-backup": () => downloadBackup(action.dataset.id),
+    "delete-backup": () => removeBackup(action.dataset.id),
+  };
+  if (backupActions[action.dataset.action]) {
+    backupActions[action.dataset.action]().catch((error) => {
+      console.error("Backup action failed.", error);
+      showToast(`Backup failed: ${error.message || "Unexpected error."}`);
+    });
+    return;
+  }
+  if (action.dataset.action === "restore-from-file") importFile.click();
   if (action.dataset.action === "export-all") exportData();
   if (action.dataset.action === "export-current") exportExcel(action.dataset.resource);
   if (action.dataset.action === "export-excel") exportExcel(action.dataset.resource);
@@ -208,6 +222,16 @@ document.querySelector("#import-data").addEventListener("click", () => {
   profileMenu.hidden = true;
   profileToggle.setAttribute("aria-expanded", "false");
   importFile.click();
+});
+document.querySelector("#open-backups").addEventListener("click", () => {
+  profileMenu.hidden = true;
+  profileToggle.setAttribute("aria-expanded", "false");
+  location.hash = "#/backups";
+});
+document.addEventListener("change", (event) => {
+  if (event.target.id !== "auto-backup-toggle") return;
+  setAutoBackupEnabled(event.target.checked);
+  showToast(event.target.checked ? "Automatic backups are on." : "Automatic backups are off.");
 });
 document.querySelector("#export-data").addEventListener("click", () => {
   profileMenu.hidden = true;

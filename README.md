@@ -18,6 +18,7 @@ src/
   state/                   defaults.js (profile/region defaults), state.js (DOM refs + shared state),
                            permissions.js (what each role may do)
   services/                records-db.js (record <-> table row mapping), xlsx.js (Excel writer), store.js,
+                           auto-backup.js (automatic per-farm browser backups),
                            auth.js, farms.js, team.js, weather.js, holidays.js, location.js, supabase.js
   ui/                      navigation, dashboard, list, form, help, farm-profile, team, my-tasks,
                            equipment (warranty / service logic), render, chrome
@@ -155,6 +156,27 @@ The account menu (top right) has:
 
 The workbook is built in the browser by `src/services/xlsx.js` (no library, nothing is uploaded). Text is
 always written as text cells, so a value such as `=1+1` can never run as a formula in Excel.
+
+### Automatic browser backups
+
+Open **Browser backups** in the account menu (`#/backups`). For the current farm (the local workspace in local
+mode, or each cloud farm when signed in) the app keeps the last 10 copies in the browser's IndexedDB, apart from
+the live data in localStorage:
+
+- one copy of how the farm looked **before your first change in a session**,
+- one **automatic copy** about 15 seconds after you stop changing records, at most every 5 minutes,
+- a copy **before every restore**, so a restore can itself be undone,
+- **Back up now** for a copy of your own.
+
+Each copy can be restored, downloaded as a JSON file (named like `fieldwise-backup-green-valley-2026-12-08.json`)
+or deleted. Restoring puts the records of the copy back and replaces the current version of each one; records
+added after the copy are kept, the same as **Restore from a backup**. Viewers can download copies but not restore
+them. A switch on the page turns automatic copies off. The code is in `src/services/auto-backup.js` and
+`src/ui/backups.js`.
+
+These copies live in the browser only: clearing the site's data removes them, and private windows may not allow
+them. Download a file now and then for a copy that survives. The profile and region settings are not part of the
+backup file.
 
 ## Landing page, plans and policies
 
