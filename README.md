@@ -18,7 +18,7 @@ src/
   state/                   defaults.js (profile/region defaults), state.js (DOM refs + shared state),
                            permissions.js (what each role may do)
   services/                records-db.js (record <-> table row mapping), xlsx.js (Excel writer), store.js,
-                           auto-backup.js (automatic per-farm browser backups),
+                           auto-backup.js (automatic per-farm backups: browser and cloud),
                            auth.js, farms.js, team.js, weather.js, holidays.js, location.js, supabase.js
   ui/                      navigation, dashboard, list, form, help, farm-profile, team, my-tasks,
                            equipment (warranty / service logic), render, chrome
@@ -28,7 +28,7 @@ src/
 styles/                    app.css + tailwind.css (base), vercel.css (look and motion layer, loaded last),
                            tailwind.input.css, about.css (landing page)
 supabase/migrations/       001_core.sql, 002_domain_tables.sql, 003_migrate_legacy_records.sql,
-                           004_team_invitations.sql, 005_equipment.sql
+                           004_team_invitations.sql, 005_equipment.sql, 006_farm_backups.sql
 scripts/generate-sql.js    generates 002 and 003 from src/data/db-schema.js
 samples/                   example workspace export (importable JSON)
 tests/                     node:test unit tests
@@ -61,6 +61,9 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor:
 4. `004_team_invitations.sql` – invitations, member roles and linking workers to accounts (see below).
 
 5. `005_equipment.sql` – the `equipment` and `equipment_services` tables (see below).
+
+6. `006_farm_backups.sql` – `farm_backups`: full copies of a farm kept in the database, for the optional
+   cloud backups (see *Automatic browser backups* below). Hand-written, not generated.
 
 Needs PostgreSQL 15+ (current Supabase projects). Every table has `farm_id`; links between tables use
 composite foreign keys `(farm_id, id)`, so a record can never point into another farm. Owners,
@@ -167,6 +170,15 @@ the live data in localStorage:
 - one **automatic copy** about 15 seconds after you stop changing records, at most every 5 minutes,
 - a copy **before every restore**, so a restore can itself be undone,
 - **Back up now** for a copy of your own.
+
+**Browser or cloud.** When signed in, the Backups page lets each person choose where copies are kept: **this
+browser only** (the default) or **this browser and the cloud**. Cloud copies are saved to the `farm_backups` table
+(migration `006`), so they survive a cleared browser and can be restored from another device. Every member of the
+farm can see and download them, people who can edit the farm save them, owners and managers delete them, and the
+newest 10 are kept (a database trigger removes older ones). Without migration 006 the app says which file to run
+and keeps working with browser copies. In local mode the page suggests signing in for cloud copies. To switch the
+cloud option off for everyone, for example for a plan without it, set `cloudBackupsAvailable = false` in
+`src/config/backup.js`.
 
 Each copy can be restored, downloaded as a JSON file (named like `fieldwise-backup-green-valley-2026-12-08.json`)
 or deleted. Restoring puts the records of the copy back and replaces the current version of each one; records

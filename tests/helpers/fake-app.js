@@ -35,13 +35,22 @@ async function openApp({ role = "owner", tables = {}, missingTables = [] } = {})
     from(table) {
       const query = { filters: {}, mode: "select" };
       const builder = {
-        select() { return builder; }, order() { return builder; }, range() { return builder; },
+        select() { return builder; }, order() { return builder; }, range() { return builder; }, limit() { return builder; },
         eq(column, value) { query.filters[column] = value; return builder; },
-        maybeSingle() { return Promise.resolve({ data: (data[table] || [])[0] || null, error: null }); },
+        maybeSingle() {
+          const rows = (data[table] || []).filter((row) => Object.entries(query.filters).every(([key, value]) => !(key in row) || row[key] === value));
+          return Promise.resolve({ data: rows[0] || null, error: null });
+        },
         single() { return builder.maybeSingle(); },
         upsert(rows, options) {
           calls.push({ op: "upsert", table, rows: [].concat(rows), options });
           return Promise.resolve({ error: missingTables.includes(table) ? missing(table) : null });
+        },
+        insert(rows) {
+          calls.push({ op: "insert", table, rows: [].concat(rows) });
+          if (missingTables.includes(table)) return Promise.resolve({ error: missing(table) });
+          data[table] = [...(data[table] || []), ...[].concat(rows).map((row) => ({ id: `${table}-${(data[table] || []).length + 1}`, created_at: new Date().toISOString(), ...row }))];
+          return Promise.resolve({ error: null });
         },
         delete() { query.mode = "delete"; return builder; },
         then(resolve, reject) {

@@ -18,7 +18,7 @@ window.FIELDWISE_SITE = {
         "All modules: crops, apiary, livestock, equipment, finance, team and tasks",
         "Use it in your browser only, or create a cloud account to sync your records",
         "Share a farm with managers, workers and viewers",
-        "Export your data at any time",
+        "Export your data at any time, and keep backup copies in your browser or, with an account, in the cloud",
       ],
       cta: { label: "Get started", href: "app.html?mode=signup" },
     },
