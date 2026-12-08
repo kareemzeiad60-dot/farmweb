@@ -1,0 +1,250 @@
+// Automatic backups kept inside this browser, one set per farm.
+//
+// Copies are stored in IndexedDB (separate from the localStorage that holds the live data, so they do not
+// compete for its small quota). The last few are kept for each farm: the local workspace in local mode, or
+// each cloud farm when signed in. They protect against a wrong edit, a bad import or a cleared localStorage.
+// They live in this browser only: clearing site data deletes them, so keep downloaded files as well.
+
+const autoBackupDbName = "fieldwise-backups-v1";
+const autoBackupSettingKey = "fieldwise-auto-backup-v1";
+const autoBackupLimit = 10; // copies kept per farm; the oldest are removed first
+let autoBackupQuietMs = 15 * 1000; // wait this long after the last change
+let autoBackupMinGapMs = 5 * 60 * 1000; // and at least this long after the previous automatic copy
+
+let autoBackupDbPromise = null;
+const memoryBackups = []; // used when IndexedDB is unavailable (private windows, old browsers)
+const sessionBackedUpScopes = new Set();
+let autoBackupTimer = null;
+let autoBackupScheduledScope = null;
+let backupState = { scope: null, status: "idle", items: [], persistent: true, error: "" };
+
+let autoBackupSettingInMemory = null; // used when localStorage cannot be read or written
+
+function autoBackupEnabled() {
+  if (autoBackupSettingInMemory !== null) return autoBackupSettingInMemory;
+  try {
+    return localStorage.getItem(autoBackupSettingKey) !== "off";
+  } catch (error) {
+    return true;
+  }
+}
+
+function setAutoBackupEnabled(enabled) {
+  autoBackupSettingInMemory = enabled;
+  try {
+    localStorage.setItem(autoBackupSettingKey, enabled ? "on" : "off");
+  } catch (error) {
+    console.error("Could not save the automatic backup setting.", error);
+  }
+  if (!enabled) window.clearTimeout(autoBackupTimer);
+}
+
+// Which set of backups the current data belongs to. null while a signed-in user has no farm selected.
+function backupScope() {
+  if (!isSupabaseMode) return "local";
+  return currentFarmId ? `farm:${currentFarmId}` : null;
+}
+
+function openBackupDatabase() {
+  if (!window.indexedDB) return Promise.resolve(null);
+  if (!autoBackupDbPromise) {
+    autoBackupDbPromise = new Promise((resolve) => {
+      let request;
+      try {
+        request = window.indexedDB.open(autoBackupDbName, 1);
+      } catch (error) {
+        resolve(null);
+        return;
+      }
+      request.onupgradeneeded = () => {
+        const snapshots = request.result.createObjectStore("snapshots", { keyPath: "id" });
+        snapshots.createIndex("scope", "scope");
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+      request.onblocked = () => resolve(null);
+    });
+  }
+  return autoBackupDbPromise;
+}
+
+function idbRequest(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function backupRows(scope) {
+  const db = await openBackupDatabase();
+  if (!db) return memoryBackups.filter((row) => row.scope === scope);
+  const rows = await idbRequest(db.transaction("snapshots").objectStore("snapshots").index("scope").getAll(scope));
+  return rows;
+}
+
+async function putBackupRow(row) {
+  const db = await openBackupDatabase();
+  if (!db) {
+    memoryBackups.push(row);
+    return;
+  }
+  await idbRequest(db.transaction("snapshots", "readwrite").objectStore("snapshots").put(row));
+}
+
+async function deleteBackupRow(id) {
+  const db = await openBackupDatabase();
+  if (!db) {
+    const index = memoryBackups.findIndex((row) => row.id === id);
+    if (index >= 0) memoryBackups.splice(index, 1);
+    return;
+  }
+  await idbRequest(db.transaction("snapshots", "readwrite").objectStore("snapshots").delete(id));
+}
+
+// A short fingerprint of the records, so identical data is not saved twice in a row.
+function backupDigest(text) {
+  let hash = 5381;
+  for (let index = 0; index < text.length; index += 1) hash = ((hash * 33) ^ text.charCodeAt(index)) >>> 0;
+  return `${text.length}:${hash.toString(16)}`;
+}
+
+function countBackupRecords(records) {
+  return Object.values(records).reduce((total, rows) => total + (Array.isArray(rows) ? rows.length : 0), 0);
+}
+
+// Saves a copy of `source` (the current data by default). `reason` is one of
+// "auto", "opening", "manual" or "before-restore". Resolves to the saved row, or null when nothing was saved.
+// The data is read right away, before any await, so later edits cannot slip into the copy.
+async function saveBackup(reason, source = store) {
+  const scope = backupScope();
+  if (!scope) return null;
+  const payload = buildWorkspaceExport(null, source);
+  const total = countBackupRecords(payload.records);
+  if (!total) return null;
+  const digest = backupDigest(JSON.stringify(payload.records));
+  const farmName = currentFarmName;
+
+  const existing = (await backupRows(scope)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const skipIfSame = reason === "auto" || reason === "opening";
+  if (skipIfSame && existing[0]?.digest === digest) return null;
+
+  const row = { id: makeId(), scope, createdAt: new Date().toISOString(), reason, farmName, total, digest, payload };
+  await putBackupRow(row);
+  for (const old of existing.slice(autoBackupLimit - 1)) await deleteBackupRow(old.id);
+  if (backupState.scope === scope && getRoute().page === "backups") void loadBackups();
+  return row;
+}
+
+// Called by commit() before data changes: keep one copy of how the farm looked before this session's first edit.
+function noteBeforeChange() {
+  const scope = backupScope();
+  if (!scope || sessionBackedUpScopes.has(scope) || !autoBackupEnabled()) return;
+  sessionBackedUpScopes.add(scope);
+  saveBackup("opening").catch((error) => console.error("Could not save the automatic backup.", error));
+}
+
+// Called by commit() after data changed: save a copy once things go quiet.
+function scheduleAutoBackup() {
+  if (!autoBackupEnabled()) return;
+  const scope = backupScope();
+  if (!scope) return;
+  window.clearTimeout(autoBackupTimer);
+  autoBackupScheduledScope = scope;
+  autoBackupTimer = window.setTimeout(async () => {
+    if (backupScope() !== autoBackupScheduledScope) return;
+    try {
+      const rows = await backupRows(autoBackupScheduledScope);
+      const latestAuto = rows.filter((row) => row.reason === "auto").map((row) => row.createdAt).sort().pop();
+      const wait = latestAuto ? Date.parse(latestAuto) + autoBackupMinGapMs - Date.now() : 0;
+      if (wait > 0) {
+        autoBackupTimer = window.setTimeout(() => scheduleAutoBackup(), wait);
+        return;
+      }
+      await saveBackup("auto");
+    } catch (error) {
+      console.error("Could not save the automatic backup.", error);
+    }
+  }, autoBackupQuietMs);
+}
+
+// Loads the list shown on the Backups page. It leaves out the (large) data of each copy.
+async function loadBackups() {
+  const scope = backupScope();
+  if (!scope) {
+    backupState = { scope: null, status: "idle", items: [], persistent: true, error: "" };
+    return;
+  }
+  if (backupState.scope !== scope) backupState = { scope, status: "loading", items: [], persistent: true, error: "" };
+  try {
+    const db = await openBackupDatabase();
+    const rows = (await backupRows(scope)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (backupScope() !== scope) return;
+    backupState = {
+      scope, status: "ready", persistent: Boolean(db), error: "",
+      items: rows.map(({ payload, ...summary }) => summary),
+    };
+  } catch (error) {
+    console.error("Could not read the browser backups.", error);
+    if (backupScope() !== scope) return;
+    backupState = { scope, status: "error", items: [], persistent: true, error: error.message || "Backups could not be read." };
+  }
+  if (getRoute().page === "backups") render();
+}
+
+async function findBackup(id) {
+  const scope = backupScope();
+  if (!scope) return null;
+  return (await backupRows(scope)).find((row) => row.id === id) || null;
+}
+
+async function backupNow() {
+  const row = await saveBackup("manual");
+  showToast(row ? "Backup saved in this browser." : "There are no records to back up yet.");
+  await loadBackups();
+}
+
+async function downloadBackup(id) {
+  const row = await findBackup(id);
+  if (!row) {
+    showToast("That backup is no longer available.");
+    return;
+  }
+  downloadFile(new Blob([JSON.stringify(row.payload, null, 2)], { type: "application/json" }), backupFileName());
+  showToast("Backup file downloaded.");
+}
+
+async function restoreBackup(id) {
+  if (!canEditRecords()) {
+    showToast("Your role is read-only.");
+    return;
+  }
+  const row = await findBackup(id);
+  if (!row) {
+    showToast("That backup is no longer available.");
+    return;
+  }
+  const when = formatBackupTime(row.createdAt);
+  if (!window.confirm(`Restore the backup from ${when}? Its ${row.total} record(s) are put back, replacing the current copy of each. Records added since then are kept. A copy of today's data is saved first.`)) return;
+  await saveBackup("before-restore");
+  await importWorkspacePayload(row.payload, "Backup restored.");
+  await loadBackups();
+}
+
+async function removeBackup(id) {
+  if (!window.confirm("Delete this backup from this browser? This cannot be undone.")) return;
+  await deleteBackupRow(id);
+  await loadBackups();
+}
+
+function formatBackupTime(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso);
+  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+const backupReasonLabels = {
+  auto: "Automatic",
+  opening: "Before this session's changes",
+  manual: "Saved by you",
+  "before-restore": "Before a restore",
+};

@@ -10,6 +10,7 @@ function render() {
   const route = getRoute();
   const active = route.resource || route.page;
   if (route.page === "team") void loadTeam(); // sets teamState synchronously, renders again when done
+  if (route.page === "backups" && backupScope() && backupState.scope !== backupScope()) void loadBackups();
   renderNavigation(active);
   let page;
   if (route.page === "dashboard") page = renderDashboard();
@@ -19,6 +20,7 @@ function render() {
   else if (route.page === "help-center") page = renderHelp();
   else if (route.page === "team") page = renderTeamPage();
   else if (route.page === "my-tasks") page = renderMyTasks();
+  else if (route.page === "backups") page = renderBackupsPage();
   else page = renderNotFound();
   main.innerHTML = renderInvitationBanner() + page;
   // Play the entrance animation when the page changes, not on every data refresh.
@@ -30,7 +32,7 @@ function render() {
     main.classList.add("page-enter");
     animateCounts(main);
   }
-  const pageTitles = { form: "Record", "help-center": "Help center", "farm-profile": "Farm profile", "my-tasks": "My tasks" };
+  const pageTitles = { form: "Record", "help-center": "Help center", "farm-profile": "Farm profile", "my-tasks": "My tasks", backups: "Backups" };
   document.title = route.page === "dashboard" ? "Dashboard | Fieldwise" : `${pageTitles[route.page] || resourceById.get(route.resource)?.nav || "Workspace"} | Fieldwise`;
   profileMenu.hidden = true;
   profileToggle.setAttribute("aria-expanded", "false");

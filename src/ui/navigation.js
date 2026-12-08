@@ -6,6 +6,7 @@ function getRoute() {
   if (path[0] === "help-center") return { page: "help-center" };
   if (path[0] === "farm-profile") return { page: "farm-profile" };
   if (path[0] === "my-tasks") return { page: "my-tasks" };
+  if (path[0] === "backups") return { page: "backups" };
   // "users" is the Team page: members come from the database, not from editable records.
   if (path[0] === "users") return { page: "team", resource: "users" };
   if (!resourceById.has(path[0])) return { page: "not-found" };

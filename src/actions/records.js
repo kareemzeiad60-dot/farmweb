@@ -65,23 +65,30 @@ function closeToolbarMenus() {
   });
 }
 
-function exportData(resourceId) {
-  const payload = {
+// The workspace in the backup file format. Used for downloads and for the automatic browser backups.
+function buildWorkspaceExport(resourceId, source = store) {
+  return {
     format: "fieldwise-workspace",
     version: 1,
     exportedAt: new Date().toISOString(),
-    records: resourceId ? { [resourceId]: store[resourceId] } : store,
+    farm: { id: isSupabaseMode ? currentFarmId : null, name: currentFarmName },
+    records: resourceId ? { [resourceId]: source[resourceId] } : source,
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  downloadFile(blob, resourceId ? `fieldwise-${resourceId}.json` : "fieldwise-workspace.json");
+}
+
+function backupFileName(resourceId) {
+  if (resourceId) return `fieldwise-${resourceId}.json`;
+  const farmSlug = String(currentFarmName || "").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+  return `fieldwise-backup-${farmSlug || "farm"}-${localIsoDate()}.json`;
+}
+
+function exportData(resourceId) {
+  const blob = new Blob([JSON.stringify(buildWorkspaceExport(resourceId), null, 2)], { type: "application/json" });
+  downloadFile(blob, backupFileName(resourceId));
   showToast("Backup file downloaded.");
 }
 
 async function importData(file) {
-  if (!canEditRecords()) {
-    showToast("Your role is read-only.");
-    return;
-  }
   let parsed;
   try {
     parsed = JSON.parse(await file.text());
@@ -90,32 +97,42 @@ async function importData(file) {
     showToast("Could not read that file as JSON.");
     return;
   }
-  if (parsed.format !== "fieldwise-workspace" || parsed.version !== 1 || !parsed.records || typeof parsed.records !== "object") {
+  await importWorkspacePayload(parsed, "Workspace data imported.");
+}
+
+// Adds the records of a backup to the workspace. A record with the same id is replaced by the backup's
+// copy; records that are not in the backup are kept.
+async function importWorkspacePayload(parsed, doneMessage) {
+  if (!canEditRecords()) {
+    showToast("Your role is read-only.");
+    return false;
+  }
+  if (!parsed || parsed.format !== "fieldwise-workspace" || parsed.version !== 1 || !parsed.records || typeof parsed.records !== "object") {
     showToast("Unsupported file. Import a Fieldwise workspace JSON export.");
-    return;
+    return false;
   }
   const next = { ...store };
   const cloudChanges = [];
   for (const [resourceId, imported] of Object.entries(parsed.records)) {
     if (!resourceById.has(resourceId) || !Array.isArray(imported)) {
       showToast(`The export contains an unsupported section: ${resourceId}.`);
-      return;
+      return false;
     }
     const currentById = new Map(next[resourceId].map((record) => [record.id, record]));
     for (const record of imported) {
       if (!record || typeof record !== "object" || typeof record.id !== "string") {
         showToast(`A record in ${resourceById.get(resourceId).nav} is invalid.`);
-        return;
+        return false;
       }
       currentById.set(record.id, record);
     }
     next[resourceId] = Array.from(currentById.values());
     if (imported.length) cloudChanges.push({ type: "upsert", resourceId, records: imported });
   }
-  if (await commit(next, cloudChanges)) {
-    render();
-    showToast("Workspace data imported.");
-  }
+  if (!await commit(next, cloudChanges)) return false;
+  render();
+  showToast(doneMessage);
+  return true;
 }
 
 async function importLocalData() {

@@ -33,6 +33,7 @@
         <button type="button" id="export-excel"><strong>Export to Excel</strong><small>All your records as an .xlsx file</small></button>
         <button type="button" id="export-data"><strong>Download a backup</strong><small>Everything in one JSON file you can restore later</small></button>
         <button type="button" id="import-data"><strong>Restore from a backup</strong><small>Load a JSON backup file</small></button>
+        <button type="button" id="open-backups"><strong>Browser backups</strong><small>Automatic copies of this farm kept here</small></button>
         <button type="button" id="import-local-data" hidden><strong>Move this browser's records to your account</strong><small>Copies what you saved here before signing in</small></button>
         <button type="button" id="sign-out" hidden>Sign out</button>
       </div>
@@ -114,6 +115,7 @@
     <script src="src/state/permissions.js"></script>
     <script src="src/services/xlsx.js"></script>
     <script src="src/services/records-db.js"></script>
+    <script src="src/services/auto-backup.js"></script>
     <script src="src/services/store.js"></script>
     <script src="src/services/auth.js"></script>
     <script src="src/services/farms.js"></script>
@@ -132,6 +134,7 @@
     <script src="src/ui/equipment.js"></script>
     <script src="src/ui/count-up.js"></script>
     <script src="src/ui/team.js"></script>
+    <script src="src/ui/backups.js"></script>
     <script src="src/ui/my-tasks.js"></script>
     <script src="src/ui/render.js"></script>
     <script src="src/actions/records.js"></script>

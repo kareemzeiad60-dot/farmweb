@@ -1,6 +1,7 @@
 // Commit changes to the local browser store or to Supabase.
 
 async function commit(nextStore, cloudChanges = []) {
+  noteBeforeChange(); // keeps how the farm looked before this session's first change
   if (isSupabaseMode) {
     if (!sb || !currentUser || !currentFarmId) {
       showToast("Choose a farm before changing cloud records.");
@@ -16,6 +17,7 @@ async function commit(nextStore, cloudChanges = []) {
       return false;
     }
     if (currentFarmId === targetFarmId && currentUser?.id === targetUserId) store = nextStore;
+    scheduleAutoBackup();
     return true;
   }
 
@@ -29,5 +31,6 @@ async function commit(nextStore, cloudChanges = []) {
     showToast("Changes were not saved. Check this browser's storage settings.");
     return false;
   }
+  scheduleAutoBackup();
   return true;
 }
