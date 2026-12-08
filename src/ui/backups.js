@@ -38,7 +38,26 @@ function renderBackupsPage() {
     ? '<p class="team-note" role="alert">This browser does not allow saving backups (for example in a private window). Copies last only until you close or reload this page. Use “Download a backup file” to keep one.</p>'
     : "";
 
+  const latest = backupState.items[0];
+  const protection = backupState.protectedFromClearing;
+  const facts = [
+    ["Where your records are",
+      isSupabaseMode ? "In your account (cloud), shared with the people on this farm" : "In this browser on this device only"],
+    ["Last change saved", lastSavedAt ? formatClock(lastSavedAt) + " today" : "No changes in this session"],
+    ["Latest copy in this browser", latest ? formatBackupTime(latest.createdAt) : (backupState.status === "ready" ? "None yet" : "…")],
+    ["Latest backup file you downloaded", lastFileBackupAt() ? formatBackupTime(lastFileBackupAt()) : "Never"],
+    ...(protection === null ? [] : [["Protected from automatic clearing", protection ? "Yes" : "Not yet — “Back up now” asks the browser for it"]]),
+  ];
+  const safety = `<section class="panel-card team-card" aria-label="Data safety">
+      <div class="card-heading"><div><p class="eyebrow">DATA SAFETY</p><h2>${isSupabaseMode ? "Your records are stored in your account" : "Your records are stored in this browser"}</h2></div></div>
+      <dl class="safety-list">${facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+      <p class="team-note">${isSupabaseMode
+        ? "Every change is saved to your account before it is shown as saved. The copies below are an extra safety net kept on this device."
+        : "Nothing is sent to a server. If this browser's data is cleared, or you use another computer, your records are not there, so keep a backup file somewhere safe."}</p>
+    </section>`;
+
   return `${heading}
+    ${safety}
     <section class="panel-card team-card">
       <div class="card-heading"><div><p class="eyebrow">BACK UP</p><h2>Protect your records</h2></div></div>
       <p class="team-note">The last ${autoBackupLimit} copies are kept for this farm. They live in this browser only: clearing the site's data deletes them, so also download a file now and then.</p>

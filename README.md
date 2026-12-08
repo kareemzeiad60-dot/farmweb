@@ -174,6 +174,13 @@ added after the copy are kept, the same as **Restore from a backup**. Viewers ca
 them. A switch on the page turns automatic copies off. The code is in `src/services/auto-backup.js` and
 `src/ui/backups.js`.
 
+**Knowing where the data is.** The top bar always says where records are kept ("Saved in this browser" in local
+mode, "Synced to your account" when signed in) and the time of the last saved change. The Backups page adds a
+**Data safety** card: where the records live, the last saved change, the latest copy in the browser, the latest
+backup file downloaded, and whether the browser has agreed not to clear this site's data ("Back up now" asks it
+to). In local mode, where the browser holds the only copy, the dashboard shows a **Keep a safe copy** reminder
+when records exist and no backup file was downloaded for 14 days; "Remind me later" hides it for 7 days.
+
 These copies live in the browser only: clearing the site's data removes them, and private windows may not allow
 them. Download a file now and then for a copy that survives. The profile and region settings are not part of the
 backup file.

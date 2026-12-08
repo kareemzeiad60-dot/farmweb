@@ -103,6 +103,11 @@ document.addEventListener("click", (event) => {
     });
     return;
   }
+  if (action.dataset.action === "snooze-backup-reminder") {
+    snoozeFileBackupReminder();
+    render();
+    return;
+  }
   if (action.dataset.action === "restore-from-file") importFile.click();
   if (action.dataset.action === "export-all") exportData();
   if (action.dataset.action === "export-current") exportExcel(action.dataset.resource);

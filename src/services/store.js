@@ -18,6 +18,7 @@ async function commit(nextStore, cloudChanges = []) {
     }
     if (currentFarmId === targetFarmId && currentUser?.id === targetUserId) store = nextStore;
     scheduleAutoBackup();
+    noteSaved();
     return true;
   }
 
@@ -32,5 +33,6 @@ async function commit(nextStore, cloudChanges = []) {
     return false;
   }
   scheduleAutoBackup();
+  noteSaved();
   return true;
 }

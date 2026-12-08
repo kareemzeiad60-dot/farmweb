@@ -869,3 +869,11 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 /* Links to the About / policies page */
 .auth-legal { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: center; }
 .auth-legal a { color: #a6d9a1; }
+
+/* Data safety list on the Backups page and the backup reminder on the dashboard */
+.safety-list { display: grid; gap: 10px; margin: 0 0 12px; }
+.safety-list div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--vc-border, rgba(255,255,255,.1)); }
+.safety-list dt { color: var(--vc-muted, #a4b2a6); font-size: 13px; }
+.safety-list dd { margin: 0; font-size: 13px; text-align: right; }
+.backup-reminder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
+.backup-reminder .team-note { margin: 4px 0 0; max-width: 60ch; }
