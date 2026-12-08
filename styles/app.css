@@ -93,7 +93,7 @@ button { color: inherit; }
   box-shadow: 0 16px 42px #0008;
 }
 .profile-menu[hidden], .farm-popover[hidden] { display: none; }
-.profile-menu { top: 54px; right: 20px; width: 230px; padding: 12px; }
+.profile-menu { top: 54px; right: 20px; width: min(300px, calc(100vw - 24px)); max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
 .profile-menu > button { color: #e0e9e1; border-color: #314033; }
 .profile-menu > button:hover { background: #27352a; color: #fff; }
 .profile-menu-user { display: flex; align-items: center; gap: 10px; padding: 4px 4px 12px; }

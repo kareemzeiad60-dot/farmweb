@@ -228,3 +228,14 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
   .vc-count::after { content: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Account menu: compact rows, keeps the user header in view, scrolls instead of running off the screen */
+.profile-menu { padding: 8px; scrollbar-width: thin; }
+.profile-menu-user { padding: 6px 8px 10px; }
+.profile-menu > button { padding: 8px 10px; border: 0; border-radius: 8px; }
+.profile-menu > button + button { margin-top: 2px; }
+.profile-menu button strong { overflow-wrap: anywhere; }
+.profile-menu > #sign-out { margin-top: 8px; padding-top: 11px; border-top: 1px solid var(--vc-border); border-radius: 0 0 8px 8px; }
+@media (max-width: 640px) {
+  .profile-menu { right: 12px; }
+}
