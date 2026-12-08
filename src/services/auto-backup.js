@@ -16,7 +16,7 @@ const memoryBackups = []; // used when IndexedDB is unavailable (private windows
 const sessionBackedUpScopes = new Set();
 let autoBackupTimer = null;
 let autoBackupScheduledScope = null;
-let backupState = { scope: null, status: "idle", items: [], persistent: true, error: "", protectedFromClearing: null };
+let backupState = { scope: null, status: "idle", items: [], persistent: true, error: "", protectedFromClearing: null, cloudError: "" };
 
 // ---- Data-safety status shown to the user ----
 const fileBackupKey = "fieldwise-file-backup-v1"; // { [scope]: { downloadedAt, snoozedUntil } }
@@ -136,6 +136,75 @@ function setAutoBackupEnabled(enabled) {
   if (!enabled) window.clearTimeout(autoBackupTimer);
 }
 
+// ---- Where copies are kept: this browser only, or the browser and the cloud (Supabase) ----
+const backupTargetKey = "fieldwise-backup-target-v1"; // { [scope]: "browser" | "cloud" }
+let backupTargetMemory = {};
+let cloudBackupErrorAt = 0;
+
+function cloudBackupsAllowed() {
+  return cloudBackupsAvailable && isSupabaseMode && Boolean(sb && currentUser && currentFarmId) && canEditRecords();
+}
+
+function cloudBackupsVisible() {
+  return cloudBackupsAvailable && isSupabaseMode && Boolean(sb && currentUser && currentFarmId);
+}
+
+function readBackupTargets() {
+  try {
+    return { ...backupTargetMemory, ...(JSON.parse(localStorage.getItem(backupTargetKey) || "{}") || {}) };
+  } catch (error) {
+    return { ...backupTargetMemory };
+  }
+}
+
+function backupTarget() {
+  const scope = backupScope();
+  return scope && readBackupTargets()[scope] === "cloud" && cloudBackupsAllowed() ? "cloud" : "browser";
+}
+
+function setBackupTarget(target) {
+  const scope = backupScope();
+  if (!scope) return;
+  backupTargetMemory = { ...readBackupTargets(), [scope]: target };
+  try {
+    localStorage.setItem(backupTargetKey, JSON.stringify(backupTargetMemory));
+  } catch (error) {
+    console.error("Could not save where backups are kept.", error);
+  }
+}
+
+function reportCloudBackupError(error) {
+  console.error("Could not save the cloud backup.", error);
+  if (Date.now() - cloudBackupErrorAt < 60 * 1000) return;
+  cloudBackupErrorAt = Date.now();
+  showToast(isMissingTableError(error)
+    ? "Cloud backups are not set up yet. Run supabase/migrations/006_farm_backups.sql in the Supabase SQL editor."
+    : `The cloud backup was not saved: ${error.message || "Cloud service request failed."}`);
+}
+
+// Saves `row` (made by saveBackup) as a copy in the farm's cloud backups when the user chose that.
+async function saveCloudBackup(row) {
+  if (backupTarget() !== "cloud") return false;
+  const farmId = currentFarmId;
+  const { data: latest, error: latestError } = await sb.from("farm_backups").select("digest")
+    .eq("farm_id", farmId).order("created_at", { ascending: false }).limit(1);
+  if (latestError) throw latestError;
+  if ((row.reason === "auto" || row.reason === "opening") && latest?.[0]?.digest === row.digest) return false;
+  const { error } = await sb.from("farm_backups").insert({
+    farm_id: farmId, reason: row.reason, total: row.total, digest: row.digest, payload: row.payload,
+  });
+  if (error) throw error;
+  return true;
+}
+
+async function listCloudBackups() {
+  const farmId = currentFarmId;
+  const { data, error } = await sb.from("farm_backups").select("id, created_at, reason, total, digest")
+    .eq("farm_id", farmId).order("created_at", { ascending: false }).limit(autoBackupLimit);
+  if (error) throw error;
+  return (data || []).map((row) => ({ id: row.id, where: "cloud", createdAt: row.created_at, reason: row.reason, total: row.total, digest: row.digest }));
+}
+
 // Which set of backups the current data belongs to. null while a signed-in user has no farm selected.
 function backupScope() {
   if (!isSupabaseMode) return "local";
@@ -223,13 +292,21 @@ async function saveBackup(reason, source = store) {
 
   const existing = (await backupRows(scope)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const skipIfSame = reason === "auto" || reason === "opening";
-  if (skipIfSame && existing[0]?.digest === digest) return null;
 
   const row = { id: makeId(), scope, createdAt: new Date().toISOString(), reason, farmName, total, digest, payload };
-  await putBackupRow(row);
-  for (const old of existing.slice(autoBackupLimit - 1)) await deleteBackupRow(old.id);
+  const keepInBrowser = !(skipIfSame && existing[0]?.digest === digest);
+  if (keepInBrowser) {
+    await putBackupRow(row);
+    for (const old of existing.slice(autoBackupLimit - 1)) await deleteBackupRow(old.id);
+  }
+  if (backupScope() !== scope) return keepInBrowser ? row : null; // the farm was switched meanwhile
+  try {
+    await saveCloudBackup(row);
+  } catch (error) {
+    reportCloudBackupError(error);
+  }
   if (backupState.scope === scope && getRoute().page === "backups") void loadBackups();
-  return row;
+  return keepInBrowser ? row : null;
 }
 
 // Called by commit() before data changes: keep one copy of how the farm looked before this session's first edit.
@@ -268,30 +345,49 @@ function scheduleAutoBackup() {
 async function loadBackups() {
   const scope = backupScope();
   if (!scope) {
-    backupState = { scope: null, status: "idle", items: [], persistent: true, error: "", protectedFromClearing: null };
+    backupState = { scope: null, status: "idle", items: [], persistent: true, error: "", protectedFromClearing: null, cloudError: "" };
     return;
   }
-  if (backupState.scope !== scope) backupState = { scope, status: "loading", items: [], persistent: true, error: "", protectedFromClearing: null };
+  if (backupState.scope !== scope) backupState = { scope, status: "loading", items: [], persistent: true, error: "", protectedFromClearing: null, cloudError: "" };
   try {
     const db = await openBackupDatabase();
     const rows = (await backupRows(scope)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const protectedFromClearing = await readStoragePersistence();
+    let cloudItems = [];
+    let cloudError = "";
+    if (cloudBackupsVisible()) {
+      try {
+        cloudItems = await listCloudBackups();
+      } catch (error) {
+        console.error("Could not read the cloud backups.", error);
+        cloudError = isMissingTableError(error)
+          ? "Cloud backups are not set up yet. Run supabase/migrations/006_farm_backups.sql in the Supabase SQL editor."
+          : error.message || "Cloud backups could not be read.";
+      }
+    }
     if (backupScope() !== scope) return;
+    const localItems = rows.map(({ payload, ...summary }) => ({ ...summary, where: "browser" }));
     backupState = {
-      scope, status: "ready", persistent: Boolean(db), error: "", protectedFromClearing,
-      items: rows.map(({ payload, ...summary }) => summary),
+      scope, status: "ready", persistent: Boolean(db), error: "", protectedFromClearing, cloudError,
+      items: [...localItems, ...cloudItems].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     };
   } catch (error) {
     console.error("Could not read the browser backups.", error);
     if (backupScope() !== scope) return;
-    backupState = { scope, status: "error", items: [], persistent: true, error: error.message || "Backups could not be read.", protectedFromClearing: null };
+    backupState = { scope, status: "error", items: [], persistent: true, error: error.message || "Backups could not be read.", protectedFromClearing: null, cloudError: "" };
   }
   if (getRoute().page === "backups") render();
 }
 
-async function findBackup(id) {
+async function findBackup(id, where = "browser") {
   const scope = backupScope();
   if (!scope) return null;
+  if (where === "cloud") {
+    const { data, error } = await sb.from("farm_backups").select("id, created_at, total, payload")
+      .eq("id", id).eq("farm_id", currentFarmId).maybeSingle();
+    if (error) throw error;
+    return data ? { id: data.id, createdAt: data.created_at, total: data.total, payload: data.payload } : null;
+  }
   return (await backupRows(scope)).find((row) => row.id === id) || null;
 }
 
@@ -302,8 +398,8 @@ async function backupNow() {
   await loadBackups();
 }
 
-async function downloadBackup(id) {
-  const row = await findBackup(id);
+async function downloadBackup(id, where) {
+  const row = await findBackup(id, where);
   if (!row) {
     showToast("That backup is no longer available.");
     return;
@@ -313,12 +409,12 @@ async function downloadBackup(id) {
   showToast("Backup file downloaded.");
 }
 
-async function restoreBackup(id) {
+async function restoreBackup(id, where) {
   if (!canEditRecords()) {
     showToast("Your role is read-only.");
     return;
   }
-  const row = await findBackup(id);
+  const row = await findBackup(id, where);
   if (!row) {
     showToast("That backup is no longer available.");
     return;
@@ -330,9 +426,31 @@ async function restoreBackup(id) {
   await loadBackups();
 }
 
-async function removeBackup(id) {
-  if (!window.confirm("Delete this backup from this browser? This cannot be undone.")) return;
-  await deleteBackupRow(id);
+async function removeBackup(id, where) {
+  if (!window.confirm(`Delete this backup from ${where === "cloud" ? "the cloud" : "this browser"}? This cannot be undone.`)) return;
+  if (where === "cloud") {
+    if (!canManageTeam()) {
+      showToast("Only the farm owner and managers can delete cloud backups.");
+      return;
+    }
+    const { error } = await sb.from("farm_backups").delete().eq("id", id).eq("farm_id", currentFarmId);
+    if (error) throw error;
+  } else {
+    await deleteBackupRow(id);
+  }
+  await loadBackups();
+}
+
+// The choice on the Backups page: keep copies in the browser only, or in the browser and the cloud.
+async function chooseBackupTarget(target) {
+  if (target === "cloud" && !cloudBackupsAllowed()) {
+    showToast("Cloud backups need a signed-in account that can edit this farm.");
+    await loadBackups();
+    return;
+  }
+  setBackupTarget(target);
+  showToast(target === "cloud" ? "Copies are now kept in the browser and in the cloud." : "Copies are now kept in this browser only.");
+  if (target === "cloud") await saveBackup("auto"); // a first cloud copy right away
   await loadBackups();
 }
 

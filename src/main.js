@@ -92,9 +92,9 @@ document.addEventListener("click", (event) => {
   }
   const backupActions = {
     "backup-now": () => backupNow(),
-    "restore-backup": () => restoreBackup(action.dataset.id),
-    "download-backup": () => downloadBackup(action.dataset.id),
-    "delete-backup": () => removeBackup(action.dataset.id),
+    "restore-backup": () => restoreBackup(action.dataset.id, action.dataset.where),
+    "download-backup": () => downloadBackup(action.dataset.id, action.dataset.where),
+    "delete-backup": () => removeBackup(action.dataset.id, action.dataset.where),
   };
   if (backupActions[action.dataset.action]) {
     backupActions[action.dataset.action]().catch((error) => {
@@ -234,6 +234,13 @@ document.querySelector("#open-backups").addEventListener("click", () => {
   location.hash = "#/backups";
 });
 document.addEventListener("change", (event) => {
+  if (event.target.name === "backup-target") {
+    chooseBackupTarget(event.target.value).catch((error) => {
+      console.error("Could not change where backups are kept.", error);
+      showToast(`Could not change this: ${error.message || "Unexpected error."}`);
+    });
+    return;
+  }
   if (event.target.id !== "auto-backup-toggle") return;
   setAutoBackupEnabled(event.target.checked);
   showToast(event.target.checked ? "Automatic backups are on." : "Automatic backups are off.");

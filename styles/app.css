@@ -877,3 +877,5 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 .safety-list dd { margin: 0; font-size: 13px; text-align: right; }
 .backup-reminder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
 .backup-reminder .team-note { margin: 4px 0 0; max-width: 60ch; }
+.backup-target { border: 0; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.backup-target legend { padding: 0; margin-bottom: 6px; font-size: 13px; color: var(--vc-muted, #a4b2a6); }
