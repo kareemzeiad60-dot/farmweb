@@ -22,10 +22,11 @@ function renderDashboard() {
     </div>
     ${shouldRemindFileBackup() ? `<section class="panel-card backup-reminder" role="status">
       <div><p class="eyebrow">KEEP A SAFE COPY</p>
-      <p class="team-note">Your records are saved in this browser only. ${lastFileBackupAt() ? "You last downloaded a backup file on " + escapeHtml(formatBackupTime(lastFileBackupAt())) + "." : "You have not downloaded a backup file yet."} A file keeps your farm safe if the browser's data is cleared or you change computers.</p></div>
+      <p class="team-note"><span>Your records are saved in this browser only.</span> ${lastFileBackupAt() ? `<span>You last downloaded a backup file on</span> <span>${escapeHtml(formatBackupTime(lastFileBackupAt()))}</span>.` : "<span>You have not downloaded a backup file yet.</span>"} <span>A file keeps your farm safe if the browser's data is cleared or you change computers.</span></p></div>
       <div class="form-actions"><button class="button button-green" type="button" data-action="export-all">Download a backup file</button>
       <button class="button button-quiet" type="button" data-action="snooze-backup-reminder">Remind me later</button></div>
     </section>` : ""}
+    ${renderDashboardReminders()}
     <section class="weather-section" aria-labelledby="weather-heading">${renderWeatherCards()}</section>
     <section class="dashboard-section overview-section" aria-labelledby="overview-heading">
       <div class="section-heading-row"><div><p class="eyebrow">FARM SUMMARY</p><h2 class="section-title" id="overview-heading"><span class="overview-chart-icon" aria-hidden="true"><i></i><i></i><i></i></span>Farm Overview</h2></div><span class="overview-period">Live counts</span></div>

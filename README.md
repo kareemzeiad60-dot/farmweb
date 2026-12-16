@@ -19,6 +19,7 @@ src/
                            permissions.js (what each role may do)
   services/                records-db.js (record <-> table row mapping), xlsx.js (Excel writer), store.js,
                            auto-backup.js (automatic per-farm backups: browser and cloud),
+                           reminders.js (overdue and upcoming items),
                            auth.js, farms.js, team.js, weather.js, holidays.js, location.js, supabase.js
   ui/                      navigation, dashboard, list, form, help, farm-profile, team, my-tasks,
                            equipment (warranty / service logic), render, chrome
@@ -196,6 +197,46 @@ when records exist and no backup file was downloaded for 14 days; "Remind me lat
 These copies live in the browser only: clearing the site's data removes them, and private windows may not allow
 them. Download a file now and then for a copy that survives. The profile and region settings are not part of the
 backup file.
+
+## Arabic and right-to-left
+
+Choose the language from the account menu (**العربية / English**). The choice is remembered in the browser; the
+first time, an Arabic browser gets Arabic. In Arabic the page is right-to-left (`<html lang="ar" dir="rtl">`),
+dates use Arabic month names with Western digits, and Excel exports use Arabic sheet and column names.
+
+The app is written in English and English text is the key. `src/i18n/ar*.js` map it to Arabic, and
+`src/i18n/i18n.js` translates the page and everything added to it later (text, placeholders, titles, toasts,
+confirm dialogs). A text with no entry is shown in English, so nothing is ever blank. Rules:
+
+- To translate a new text, add `"English text": "النص العربي"`. A key with `{}` is a sentence with other text filled
+  in; `{1}`, `{2}` put the parts back in order, and `{1|bare}` drops a leading "ال". Counts that need Arabic number
+  words go in `patterns` (see `days()` in `ar-messages.js`).
+- Call `tr("...")` for text that is not shown on the page, such as a file name or a notification.
+- Put `translate="no"` on an element to keep its text as typed (record names use it where needed).
+- `tests/i18n.e2e.test.js` opens every page in Arabic and **fails if English text is left over**, apart from what the
+  person typed and a few technical names, so a new English text needs its Arabic entry.
+- Layout fixes for right-to-left are in `styles/rtl.css`, under `[dir="rtl"]`.
+
+Not translated yet: the landing page, About, Terms, Privacy and Plans pages (they are separate static pages).
+
+## Reminders
+
+The bell in the top bar shows how many things are overdue or coming up, and `#/reminders` lists them. The dashboard
+shows the first five. They are worked out from the records each time (nothing extra is stored):
+
+- tasks that are not complete, by due date (the owner, managers and local mode see all tasks; others see the tasks
+  assigned to them),
+- equipment services due or overdue (by date or by engine hours) and warranties ending within 60 days,
+- expected harvests of crops that are planned or growing,
+- planting seasons that are about to start.
+
+The page lets each person choose how far ahead to look (3, 7, 14 or 30 days) and switch on a **browser
+notification**: one summary a day and farm, shown when Fieldwise is opened and something is overdue or due today.
+The code is in `src/services/reminders.js` and `src/ui/reminders.js`.
+
+Limits: notifications only appear while Fieldwise is open (some phones allow them only from a service worker).
+Reminders when the app is closed, by push or email, need a service worker or a server function; they are not part of
+this version.
 
 ## Landing page, plans and policies
 

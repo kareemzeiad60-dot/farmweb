@@ -879,3 +879,27 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 .backup-reminder .team-note { margin: 4px 0 0; max-width: 60ch; }
 .backup-target { border: 0; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
 .backup-target legend { padding: 0; margin-bottom: 6px; font-size: 13px; color: var(--vc-muted, #a4b2a6); }
+
+/* Reminders: bell with a count, the list on the page and the dashboard card */
+.reminders-button { position: relative; margin-left: auto; }
+.reminders-button + .avatar-button { margin-left: 8px; }
+.reminders-badge { position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; }
+.reminders-badge.badge-alert { background: #ef4444; }
+.reminders-badge[hidden] { display: none; }
+.reminder-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.reminder-group h3 { margin: 18px 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.reminder-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.reminder-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; }
+.reminder-overdue .reminder-dot { background: #ef4444; }
+.reminder-today .reminder-dot { background: #f59e0b; }
+.reminder-main { display: grid; flex: 1; min-width: 0; gap: 2px; color: inherit; text-decoration: none; }
+.reminder-main span { color: var(--muted); font-size: 12px; }
+.reminder-item small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.reminder-count { margin-right: 14px; font-weight: 600; }
+.reminder-overdue-text { color: #f87171; }
+.reminders-card { margin-bottom: 16px; padding: 18px 20px; }
+.reminders-button { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 6px; border: 0; border-radius: 8px; background: transparent; }
+.reminders-button svg { width: 20px; height: 20px; }
+.reminders-button:hover { background: var(--vc-surface-2, #1a1a1d); }
+.check-field { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; }
+.check-field input { flex: none; width: auto; min-height: 0; }

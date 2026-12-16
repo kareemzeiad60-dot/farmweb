@@ -10,7 +10,7 @@ function excelCellValue(field, record) {
   const type = field.type || "text";
   if (type === "relation") {
     const related = store[field.relation]?.find((item) => item.id === value);
-    return related ? excelRecordLabel(related) : "(deleted)";
+    return related ? excelRecordLabel(related) : tr("(deleted)");
   }
   if (type === "number") {
     const number = Number(value);
@@ -18,26 +18,27 @@ function excelCellValue(field, record) {
     return ["amount", "cost", "purchaseCost"].includes(field.name) ? { money: number } : number;
   }
   if (type === "date") return { date: String(value).slice(0, 10) };
-  if (type === "checkbox") return value ? "Yes" : "No";
+  if (type === "select") return tr(String(value));
+  if (type === "checkbox") return tr(value ? "Yes" : "No");
   return String(value);
 }
 
 function excelSheetForResource(resource) {
-  const header = resource.fields.map((field) => (
-    field.name === "amount" && resource.id === "financial-records" ? `Amount (${farmProfile.currency})` : field.label
+  const header = resource.fields.map((field) => tr(
+    field.name === "amount" && resource.id === "financial-records" ? `Amount (${farmProfile.currency})` : field.label,
   ));
   const extraColumns = resource.id === "equipment"
     ? [["Warranty status", warrantyText], ["Next service", nextServiceText]]
     : [];
-  const rows = [[...header, ...extraColumns.map(([label]) => label), "Created"]];
+  const rows = [[...header, ...extraColumns.map(([label]) => tr(label)), tr("Created")]];
   for (const record of store[resource.id]) {
     rows.push([
       ...resource.fields.map((field) => excelCellValue(field, record)),
-      ...extraColumns.map(([, getText]) => getText(record) || null),
+      ...extraColumns.map(([, getText]) => tr(getText(record)) || null),
       record.createdAt ? { date: String(record.createdAt).slice(0, 10) } : null,
     ]);
   }
-  return { name: resource.nav, rows };
+  return { name: tr(resource.nav), rows };
 }
 
 // resourceId: export just that section (even when empty). Without it: every section that has records.
@@ -46,13 +47,13 @@ function buildExcelSheets(resourceId) {
   const filled = resources.filter((resource) => store[resource.id].length);
   if (!filled.length) return [];
   const summary = {
-    name: "Summary", header: false, freezeHeader: false, filter: false, widths: [34, 12],
+    name: tr("Summary"), header: false, freezeHeader: false, filter: false, widths: [34, 12],
     rows: [
-      [{ text: "Fieldwise export", style: "title" }],
+      [{ text: tr("Fieldwise export"), style: "title" }],
       [{ text: `${currentFarmName} · ${localIsoDate()}`, style: "muted" }],
       [],
-      [{ text: "Section", style: "header" }, { text: "Records", style: "header" }],
-      ...filled.map((resource) => [resource.nav, store[resource.id].length]),
+      [{ text: tr("Section"), style: "header" }, { text: tr("Records"), style: "header" }],
+      ...filled.map((resource) => [tr(resource.nav), store[resource.id].length]),
     ],
   };
   return [summary, ...filled.map(excelSheetForResource)];

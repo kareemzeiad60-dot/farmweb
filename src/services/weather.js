@@ -72,7 +72,7 @@ function renderWeatherCards() {
       <div class="forecast-grid">
         ${days.length ? days.slice(0, 3).map((date, index) => {
           const code = daily.weather_code[index];
-          const dayName = index === 0 ? "Today" : index === 1 ? "Tomorrow" : new Intl.DateTimeFormat("en", { weekday: "short" }).format(new Date(`${date}T12:00:00`));
+          const dayName = index === 0 ? "Today" : index === 1 ? "Tomorrow" : new Intl.DateTimeFormat(uiLocale(), { weekday: "short" }).format(new Date(`${date}T12:00:00`));
           return `<article class="forecast-day"><strong>${dayName} · ${escapeHtml(date.slice(5))}</strong><span class="forecast-symbol ${weatherSymbol(code) === "☀" ? "mostly-sun" : weatherSymbol(code) === "☂" ? "sun-cloud" : "cloud"}" aria-hidden="true">${weatherSymbol(code)}</span><span class="forecast-condition">${escapeHtml(weatherDescription(code))}</span><div class="forecast-temperatures"><strong>${formatWeatherValue(daily.temperature_2m_max[index])}°</strong><span>${formatWeatherValue(daily.temperature_2m_min[index])}°</span></div><span class="forecast-wind"><span aria-hidden="true">≋</span> ${formatWeatherValue(daily.wind_speed_10m_max[index])} km/h wind</span></article>`;
         }).join("") : `<article class="forecast-day forecast-placeholder"><strong>${weatherState.status === "error" ? "Forecast unavailable" : "Forecast loading"}</strong><span class="forecast-condition">${weatherState.status === "error" ? "Check your connection and try again." : "Fetching the local forecast…"}</span></article>`}
       </div>

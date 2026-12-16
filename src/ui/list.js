@@ -165,7 +165,7 @@ function statusClass(value) {
 function formatDate(value) {
   if (!value) return "";
   const parsed = new Date(`${value}T00:00:00`);
-  return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(parsed);
+  return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat(uiLocale(), { day: "numeric", month: "short", year: "numeric" }).format(parsed);
 }
 
 function filterAndSort(resource, state) {

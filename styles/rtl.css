@@ -1,0 +1,63 @@
+/* Right-to-left layout for Arabic. Only loaded rules under [dir="rtl"] apply. */
+[dir="rtl"] body, [dir="rtl"] button, [dir="rtl"] input, [dir="rtl"] select, [dir="rtl"] textarea {
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", system-ui, -apple-system, sans-serif;
+}
+/* Letter spacing breaks the joining of Arabic letters, and the small-caps style headings do not apply */
+[dir="rtl"] *, [dir="rtl"] *::before, [dir="rtl"] *::after { letter-spacing: 0 !important; text-transform: none !important; }
+[dir="rtl"] .eyebrow, [dir="rtl"] .data-table th, [dir="rtl"] .nav-group-toggle, [dir="rtl"] .nav-count { font-family: inherit; }
+
+/* Layout */
+[dir="rtl"] .avatar-button { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .topbar-context { margin-left: 0; margin-right: 18px; }
+[dir="rtl"] .sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--vc-border-soft, #1f1f22); }
+[dir="rtl"] .main-content { margin-left: 0; margin-right: 320px; }
+[dir="rtl"] .profile-menu { right: auto; left: 20px; transform-origin: top left; }
+[dir="rtl"] .farm-popover { left: auto; right: 24px; }
+[dir="rtl"] .toast { right: auto; left: 24px; }
+[dir="rtl"] .profile-menu > button, [dir="rtl"] .farm-switcher, [dir="rtl"] .farm-option, [dir="rtl"] .button-as-link, [dir="rtl"] .data-table { text-align: right; }
+[dir="rtl"] .checkmark, [dir="rtl"] .record-count, [dir="rtl"] .condition-place, [dir="rtl"] .sign-out-button { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .title-emoji { margin-right: 0; margin-left: 5px; }
+[dir="rtl"] .dismiss-button { right: auto; left: 14px; }
+[dir="rtl"] .updated { right: auto; left: 0; text-align: left; }
+[dir="rtl"] .safety-list dd { text-align: left; }
+[dir="rtl"] .role-help { padding-left: 0; padding-right: 18px; }
+[dir="rtl"] .forecast-wind span, [dir="rtl"] .current-temperature span { margin-right: 0; margin-left: 3px; }
+
+/* Decoration on the dashboard banner moves to the left */
+[dir="rtl"] .sun-disc { right: auto; left: 80px; }
+[dir="rtl"] .field-line { right: auto; left: -40px; }
+[dir="rtl"] .line-two { left: -8px; }
+[dir="rtl"] .line-three { left: 25px; }
+[dir="rtl"] .sprout { right: auto; left: 48px; }
+
+/* Tables: the sticky actions column sits on the left edge */
+[dir="rtl"] .data-table th:last-child, [dir="rtl"] .data-table td:last-child { right: auto; left: 0; box-shadow: 14px 0 14px -14px rgba(0, 0, 0, 0.9); }
+[dir="rtl"] .data-table td.row-actions > * { margin-right: 0; margin-left: 14px; }
+[dir="rtl"] .data-table td.row-actions > *:last-child { margin-left: 0; }
+
+/* Menus, arrows and toggles */
+[dir="rtl"] .menu-more svg, [dir="rtl"] .chevron { transform: scaleX(-1); }
+[dir="rtl"] .profile-menu > button.has-more:hover .menu-more { transform: translateX(-2px); }
+[dir="rtl"] .nav-link:hover { transform: translateX(-2px); }
+[dir="rtl"] .nav-link::before, [dir="rtl"] .tree-items .nav-link::before { left: auto; right: -10px; }
+[dir="rtl"] .switch-track::after { left: auto; right: 3px; }
+[dir="rtl"] .switch-control input:checked + .switch-track::after { transform: translateX(-17px); }
+[dir="rtl"] .search-field svg { transform: none; }
+[dir="rtl"] input[type="email"], [dir="rtl"] input[type="url"], [dir="rtl"] input[type="tel"], [dir="rtl"] input[type="password"],
+[dir="rtl"] input[type="number"], [dir="rtl"] input[type="date"] { direction: ltr; text-align: right; }
+
+@media (max-width: 900px) {
+  [dir="rtl"] .sidebar { transform: translateX(100%); box-shadow: -15px 0 35px #0004; }
+  [dir="rtl"] .sidebar.open { transform: translateX(0); }
+  [dir="rtl"] .main-content { margin-right: 0; }
+}
+@media (max-width: 620px) { [dir="rtl"] .profile-menu { left: 12px; } }
+
+/* Numbers with units, such as the temperature, keep their own left-to-right order */
+[dir="rtl"] .current-temperature, [dir="rtl"] .nav-count, [dir="rtl"] .record-count { direction: ltr; unicode-bidi: isolate; }
+
+/* Reminders */
+[dir="rtl"] .reminders-button { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .reminders-button + .avatar-button { margin-right: 8px; }
+[dir="rtl"] .reminders-badge { right: auto; left: -3px; }
+[dir="rtl"] .reminder-count { margin-right: 0; margin-left: 14px; }
