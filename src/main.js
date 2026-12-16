@@ -228,12 +228,22 @@ document.querySelector("#import-data").addEventListener("click", () => {
   profileToggle.setAttribute("aria-expanded", "false");
   importFile.click();
 });
+document.querySelector("#language-toggle").addEventListener("click", () => setLanguage(isArabic() ? "en" : "ar"));
 document.querySelector("#open-backups").addEventListener("click", () => {
   profileMenu.hidden = true;
   profileToggle.setAttribute("aria-expanded", "false");
   location.hash = "#/backups";
 });
 document.addEventListener("change", (event) => {
+  if (event.target.id === "reminder-lead") {
+    saveReminderSettings({ leadDays: Number(event.target.value) });
+    render();
+    return;
+  }
+  if (event.target.id === "reminder-browser") {
+    setBrowserNotifications(event.target.checked).then(() => render());
+    return;
+  }
   if (event.target.name === "backup-target") {
     chooseBackupTarget(event.target.value).catch((error) => {
       console.error("Could not change where backups are kept.", error);

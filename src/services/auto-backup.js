@@ -98,7 +98,7 @@ function noteSaved() {
 }
 
 function formatClock(date) {
-  return date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" });
 }
 
 function saveStatusText() {
@@ -457,7 +457,7 @@ async function chooseBackupTarget(target) {
 function formatBackupTime(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return String(iso);
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString(uiLocale(), { dateStyle: "medium", timeStyle: "short" });
 }
 
 const backupReasonLabels = {

@@ -21,6 +21,7 @@ function render() {
   else if (route.page === "team") page = renderTeamPage();
   else if (route.page === "my-tasks") page = renderMyTasks();
   else if (route.page === "backups") page = renderBackupsPage();
+  else if (route.page === "reminders") page = renderRemindersPage();
   else page = renderNotFound();
   main.innerHTML = renderInvitationBanner() + page;
   // Play the entrance animation when the page changes, not on every data refresh.
@@ -32,13 +33,15 @@ function render() {
     main.classList.add("page-enter");
     animateCounts(main);
   }
-  const pageTitles = { form: "Record", "help-center": "Help center", "farm-profile": "Farm profile", "my-tasks": "My tasks", backups: "Backups" };
+  const pageTitles = { form: "Record", "help-center": "Help center", "farm-profile": "Farm profile", "my-tasks": "My tasks", backups: "Backups", reminders: "Reminders" };
   document.title = route.page === "dashboard" ? "Dashboard | Fieldwise" : `${pageTitles[route.page] || resourceById.get(route.resource)?.nav || "Workspace"} | Fieldwise`;
   profileMenu.hidden = true;
   profileToggle.setAttribute("aria-expanded", "false");
   farmPopover.hidden = true;
   farmSwitcher.setAttribute("aria-expanded", "false");
   setSidebarOpen(false);
+  updateReminderBadge();
+  maybeNotifyReminders();
   if (route.page === "list" && route.resource) {
     const search = document.querySelector("#record-search");
     if (search) search.focus({ preventScroll: true });
