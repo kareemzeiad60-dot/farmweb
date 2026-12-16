@@ -40,3 +40,19 @@ Object.assign(window.FIELDWISE_AR.texts, {
     [/^(\d+) coming up$/, (m) => `${m[1]} قادم`],
   );
 })();
+
+// ---- Plans: free keeps records in the browser, paid syncs them to the account ----
+Object.assign(window.FIELDWISE_AR.texts, {
+  "See plans": "عرض الخطط", "Plan": "الخطة",
+  "Paid: records sync to your account": "مدفوعة: السجلات تتزامن مع حسابك",
+  "Free: records stay in this browser": "مجانية: السجلات تبقى في هذا المتصفح",
+  "Teams are part of the paid plan": "الفريق جزء من الخطة المدفوعة",
+  "On the free plan the records of {} stay in this browser for one person. The paid plan syncs them to your account and lets you invite managers, workers and viewers.": "في الخطة المجانية تبقى سجلات {1} في هذا المتصفح لشخص واحد. الخطة المدفوعة تزامنها مع حسابك وتتيح لك دعوة مديرين وعمال ومشاهدين.",
+  "Assigning tasks to people is a paid feature": "إسناد المهام للأشخاص ميزة مدفوعة",
+  "On the free plan your records stay in this browser for one person. Cloud sync and teams are part of the paid plan.": "في الخطة المجانية تبقى سجلاتك في هذا المتصفح لشخص واحد. المزامنة السحابية والفريق جزء من الخطة المدفوعة.",
+  "On the free plan your records are saved in this browser only. Download a backup file now and then. Cloud sync and teams are part of the paid plan.": "في الخطة المجانية تُحفظ سجلاتك في هذا المتصفح فقط. نزّل ملف نسخة احتياطية من وقت لآخر. المزامنة السحابية والفريق جزء من الخطة المدفوعة.",
+  "Browser workspace": "مساحة عمل في المتصفح",
+  "Cloud copies, and cloud sync for your records, are part of the paid plan.": "النسخ السحابية والمزامنة السحابية لسجلاتك جزء من الخطة المدفوعة.",
+  "Records from your account were copied to this browser. They are no longer synced.": "تم نسخ السجلات من حسابك إلى هذا المتصفح. لم تعد تتزامن.",
+  "Could not copy the farm records from the account.": "تعذّر نسخ سجلات المزرعة من الحساب.",
+});

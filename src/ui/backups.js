@@ -42,8 +42,9 @@ function renderBackupsPage() {
   const latest = backupState.items.find((item) => item.where === "browser");
   const protection = backupState.protectedFromClearing;
   const facts = [
+    ...(isSupabaseMode ? [["Plan", farmSyncsToCloud() ? "Paid: records sync to your account" : "Free: records stay in this browser"]] : []),
     ["Where your records are",
-      isSupabaseMode ? "In your account (cloud), shared with the people on this farm" : "In this browser on this device only"],
+      farmSyncsToCloud() ? "In your account (cloud), shared with the people on this farm" : "In this browser on this device only"],
     ["Last change saved", lastSavedAt ? formatClock(lastSavedAt) + " today" : "No changes in this session"],
     ["Latest copy in this browser", latest ? formatBackupTime(latest.createdAt) : (backupState.status === "ready" ? "None yet" : "…")],
     ...(cloudBackupsVisible() ? [["Latest copy in the cloud", backupState.status !== "ready" ? "…" : (backupState.items.find((item) => item.where === "cloud") ? formatBackupTime(backupState.items.find((item) => item.where === "cloud").createdAt) : "None yet")]] : []),
@@ -51,11 +52,11 @@ function renderBackupsPage() {
     ...(protection === null ? [] : [["Protected from automatic clearing", protection ? "Yes" : "Not yet — “Back up now” asks the browser for it"]]),
   ];
   const safety = `<section class="panel-card team-card" aria-label="Data safety">
-      <div class="card-heading"><div><p class="eyebrow">DATA SAFETY</p><h2>${isSupabaseMode ? "Your records are stored in your account" : "Your records are stored in this browser"}</h2></div></div>
+      <div class="card-heading"><div><p class="eyebrow">DATA SAFETY</p><h2>${farmSyncsToCloud() ? "Your records are stored in your account" : "Your records are stored in this browser"}</h2></div></div>
       <dl class="safety-list">${facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
-      <p class="team-note">${isSupabaseMode
+      <p class="team-note">${farmSyncsToCloud()
         ? "Every change is saved to your account before it is shown as saved. The copies below are an extra safety net kept on this device."
-        : "Nothing is sent to a server. If this browser's data is cleared, or you use another computer, your records are not there, so keep a backup file somewhere safe."}</p>
+        : "Your records are not sent to a server. If this browser's data is cleared, or you use another computer, your records are not there, so keep a backup file somewhere safe."}</p>
     </section>`;
 
   return `${heading}
@@ -84,6 +85,9 @@ function renderBackupsPage() {
 // and can be restored from another device. They need a signed-in account that can edit the farm.
 function renderBackupTargetChoice() {
   if (!cloudBackupsAvailable) return "";
+  if (farmKeepsDataInBrowser()) {
+    return `<p class="team-note">Cloud copies, and cloud sync for your records, are part of the paid plan. <a href="${plansPageHref}">See plans</a></p>`;
+  }
   if (!isSupabaseMode) {
     return '<p class="team-note">Sign in to also keep backup copies in the cloud, where they survive a cleared browser and work from any device.</p>';
   }

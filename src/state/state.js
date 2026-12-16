@@ -29,6 +29,7 @@ let sb = null;
 let currentUser = null;
 let currentFarmName = "Green Valley Farm";
 let currentFarmId = null;
+let currentFarmPlan = "free"; // "free" keeps records in this browser, "pro" syncs them to the account (src/config/plans.js)
 let farms = [];
 let farmProfile = createDefaultFarmProfile();
 let farmProfileStatus = "idle";

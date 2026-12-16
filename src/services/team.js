@@ -25,7 +25,7 @@ async function loadPendingInvitations(userId = currentUser?.id) {
 
 // Members and pending invitations of the current farm (owners and managers only).
 async function loadTeam({ force = false } = {}) {
-  if (!isSupabaseMode || !currentFarmId || !canManageTeam()) return;
+  if (!farmSyncsToCloud() || !canManageTeam()) return;
   if (!force && teamState.farmId === currentFarmId && teamState.status !== "idle") return;
 
   const farmId = currentFarmId;

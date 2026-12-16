@@ -1,5 +1,6 @@
 // Opens the real app in jsdom against a fake Supabase client backed by in-memory tables.
 const path = require("node:path");
+const fs = require("node:fs");
 const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
 const root = path.join(__dirname, "..", "..");
@@ -9,17 +10,20 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 class Loader extends ResourceLoader {
   fetch(url, options) {
+    // With localhost: true the page is served from http://localhost so that localStorage works.
+    if (url.startsWith("http://localhost/")) return Promise.resolve(fs.readFileSync(path.join(root, new URL(url).pathname)));
     return url.startsWith("http") ? Promise.resolve(Buffer.from("")) : super.fetch(url, options);
   }
 }
 
 // tables: { tableName: rows[] }. missingTables: names that answer like a table that does not exist.
-async function openApp({ role = "owner", tables = {}, missingTables = [] } = {}) {
+// plan: "pro" (records in the account, the default here) or "free" (records stay in the browser). storage: localStorage items to start with.
+async function openApp({ role = "owner", tables = {}, missingTables = [], plan = "pro", localhost = false, storage = {} } = {}) {
   const calls = [];
   const now = "2026-11-16T19:00:12Z";
   const data = {
     farm_profiles: [{ id: USER, farm_id: FARM, farm_name: "Fake Farm" }],
-    farms: [{ id: FARM, name: "Fake Farm", country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: now }],
+    farms: [{ id: FARM, name: "Fake Farm", country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: now, plan }],
     farm_members: [{ role }],
     ...tables,
   };
@@ -73,7 +77,9 @@ async function openApp({ role = "owner", tables = {}, missingTables = [] } = {})
   virtualConsole.on("jsdomError", (error) => errors.push(error.message));
   const dom = await JSDOM.fromFile(path.join(root, "app.html"), {
     runScripts: "dangerously", resources: new Loader(), pretendToBeVisual: true, virtualConsole,
+    ...(localhost ? { url: "http://localhost/app.html" } : {}),
     beforeParse(window) {
+      for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, value);
       window.supabase = { createClient: () => client };
       window.fetch = () => Promise.reject(new Error("offline"));
       window.scrollTo = () => {};

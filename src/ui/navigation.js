@@ -47,7 +47,7 @@ function renderNavigation(activeId) {
             </a>`;
           }
           if (id === "my-tasks") {
-            if (!isSupabaseMode) return "";
+            if (!farmSyncsToCloud()) return "";
             return `<a class="nav-link ${activeId === id ? "active" : ""}" href="#/my-tasks" data-route="my-tasks" ${activeId === id ? 'aria-current="page"' : ""}>
               <span class="nav-icon" aria-hidden="true">${navigationIcon(id)}</span>
               <span>My tasks</span><span class="nav-count">${myTasks().filter((task) => task.status !== "Complete").length}</span>
