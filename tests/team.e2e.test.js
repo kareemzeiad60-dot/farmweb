@@ -11,7 +11,7 @@ const W2 = "44444444-4444-4444-8444-444444444442";
 const T1 = "55555555-5555-4555-8555-555555555551";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = "2026-11-16T19:00:12Z";
-const farmRow = (id, name) => ({ id, name, country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: now });
+const farmRow = (id, name) => ({ id, name, country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: now, plan: "pro" });
 
 function makeEnv({ role, linkedWorker = false, rpc = {}, extraTables = {} }) {
   const calls = [];

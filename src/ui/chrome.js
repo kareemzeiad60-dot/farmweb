@@ -25,7 +25,7 @@ function updateAccountUi() {
   renderFarmPopover();
   updateSaveStatus();
   signOutButton.hidden = !currentUser;
-  importLocalDataButton.hidden = !currentUser;
+  importLocalDataButton.hidden = !(currentUser && farmSyncsToCloud());
 }
 
 function renderFarmPopover() {

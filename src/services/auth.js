@@ -73,6 +73,7 @@ function applyAuthSession(session) {
   if (!user) {
     currentUser = null;
     currentFarmId = null;
+    currentFarmPlan = "free";
     farms = [];
     currentFarmName = "My farm";
     farmProfile = createDefaultFarmProfile();
@@ -91,6 +92,7 @@ function applyAuthSession(session) {
   authScreen.hidden = true;
   if (userChanged) {
     currentFarmId = null;
+    currentFarmPlan = "free";
     farms = [];
     currentFarmName = user.user_metadata?.farm_name || "My farm";
     farmProfile = normalizeFarmProfile({ farm_name: currentFarmName });

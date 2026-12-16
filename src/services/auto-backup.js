@@ -66,7 +66,7 @@ function lastFileBackupAt() {
 // and none was downloaded for a while. Cloud farms are already stored in the account.
 function shouldRemindFileBackup() {
   const scope = backupScope();
-  if (!scope || isSupabaseMode || !canEditRecords()) return false;
+  if (!scope || farmSyncsToCloud() || !canEditRecords()) return false;
   if (!resources.some((resource) => store[resource.id].length)) return false;
   const info = readFileBackupInfo()[scope] || {};
   if (info.snoozedUntil && Date.parse(info.snoozedUntil) > Date.now()) return false;
@@ -102,15 +102,15 @@ function formatClock(date) {
 }
 
 function saveStatusText() {
-  const where = isSupabaseMode ? "Synced to your account" : "Saved in this browser";
+  const where = farmSyncsToCloud() ? "Synced to your account" : "Saved in this browser";
   return lastSavedAt ? `${where} · ${formatClock(lastSavedAt)}` : where;
 }
 
 function updateSaveStatus() {
   const element = document.querySelector("#topbar-context");
   if (!element) return;
-  element.innerHTML = `<span class="context-dot ${isSupabaseMode ? "" : "context-dot-local"}"></span>${escapeHtml(saveStatusText())}`;
-  element.title = isSupabaseMode
+  element.innerHTML = `<span class="context-dot ${farmSyncsToCloud() ? "" : "context-dot-local"}"></span>${escapeHtml(saveStatusText())}`;
+  element.title = farmSyncsToCloud()
     ? "Your records are stored in your account."
     : "Your records are stored in this browser only. Download a backup file to keep a copy elsewhere.";
 }
@@ -142,11 +142,11 @@ let backupTargetMemory = {};
 let cloudBackupErrorAt = 0;
 
 function cloudBackupsAllowed() {
-  return cloudBackupsAvailable && isSupabaseMode && Boolean(sb && currentUser && currentFarmId) && canEditRecords();
+  return cloudBackupsAvailable && farmSyncsToCloud() && planHas("cloudBackups") && Boolean(sb && currentUser) && canEditRecords();
 }
 
 function cloudBackupsVisible() {
-  return cloudBackupsAvailable && isSupabaseMode && Boolean(sb && currentUser && currentFarmId);
+  return cloudBackupsAvailable && farmSyncsToCloud() && planHas("cloudBackups") && Boolean(sb && currentUser);
 }
 
 function readBackupTargets() {

@@ -11,7 +11,7 @@ const CROP = "5d7492ff-3d07-4d1e-b130-46328f7be173";
 const tables = {
   farm_members: [{ role: "owner" }],
   farm_profiles: [{ id: USER, farm_id: FARM, farm_name: "Fake Farm" }],
-  farms: [{ id: FARM, name: "Fake Farm", country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: "2026-01-01T00:00:00Z" }],
+  farms: [{ id: FARM, name: "Fake Farm", country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: "2026-01-01T00:00:00Z", plan: "pro" }],
   crop_fields: [{ id: FIELD, farm_id: FARM, name: "Test North Field", size: 1.2, unit: "Acres", soil_type: "", notes: "", extra: {}, created_at: "2026-11-16T19:00:12Z", updated_at: "2026-11-16T19:00:12Z" }],
   crops: [{ id: CROP, farm_id: FARM, name: "Test Tomatoes", variety: "", type: "Vegetable", status: "Growing", field_id: FIELD, planted_date: "2026-11-16", harvest_date: null, planting_season_id: null, related_record: "", notes: "", extra: {}, created_at: "2026-11-16T19:00:12Z", updated_at: "2026-11-16T19:00:12Z" }],
 };

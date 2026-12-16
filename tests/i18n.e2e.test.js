@@ -84,7 +84,7 @@ test("no page is left in English when the language is Arabic", { timeout: 120000
     const typed = new Set(JSON.stringify(seed).match(/"([^"]{3,})"/g).map((value) => value.slice(1, -1)));
     const allowed = /Nager\.Date|Open-Meteo|Ashmoun|Menofia|Egypt|\bEG\b|\b[A-Z]{3}\b|xlsx|JSON|farm-name|Fieldwise|Supabase|SQL|\d{3}_/;
     const routes = ["#/", "#/crop-fields", "#/crops", "#/crops/new", "#/crops/edit/c1", "#/animals", "#/animals/new", "#/equipment", "#/equipment/new",
-      "#/equipment-services/new", "#/finance", "#/tasks", "#/tasks/new", "#/worker-leaves/new", "#/holidays", "#/farm-profile", "#/help-center", "#/backups", "#/team", "#/my-tasks", "#/reminders", "#/nope"];
+      "#/equipment-services/new", "#/finance", "#/tasks", "#/tasks/new", "#/worker-leaves/new", "#/holidays", "#/farm-profile", "#/help-center", "#/backups", "#/users", "#/my-tasks", "#/reminders", "#/nope"];
     const leftovers = [];
     for (const route of routes) {
       await app.go(route);

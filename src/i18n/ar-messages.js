@@ -71,7 +71,7 @@
     "Latest backup file you downloaded": "آخر ملف نسخة احتياطية نزّلته", "Never": "أبدًا", "Protected from automatic clearing": "محمي من المسح التلقائي",
     "Not yet — “Back up now” asks the browser for it": "ليس بعد — زر «انسخ الآن» يطلبه من المتصفح",
     "Every change is saved to your account before it is shown as saved. The copies below are an extra safety net kept on this device.": "يُحفظ كل تغيير في حسابك قبل أن يظهر كمحفوظ. النسخ أدناه شبكة أمان إضافية على هذا الجهاز.",
-    "Nothing is sent to a server. If this browser's data is cleared, or you use another computer, your records are not there, so keep a backup file somewhere safe.": "لا يُرسل أي شيء إلى خادم. إذا مُسحت بيانات هذا المتصفح أو استخدمت جهازًا آخر فلن تجد سجلاتك، لذا احتفظ بملف نسخة احتياطية في مكان آمن.",
+    "Your records are not sent to a server. If this browser's data is cleared, or you use another computer, your records are not there, so keep a backup file somewhere safe.": "لا يُرسل أي شيء إلى خادم. إذا مُسحت بيانات هذا المتصفح أو استخدمت جهازًا آخر فلن تجد سجلاتك، لذا احتفظ بملف نسخة احتياطية في مكان آمن.",
     "Copies of {} kept in this browser.": "نسخ من {1} محفوظة في هذا المتصفح.", "Choose a farm first": "اختر مزرعة أولًا",
     "Backups are kept for each farm. Pick one from the farm menu.": "تُحفظ النسخ لكل مزرعة. اختر واحدة من قائمة المزارع.",
     "Backups could not be read: {}": "تعذّرت قراءة النسخ الاحتياطية: {1}", "Loading backups…": "جارٍ تحميل النسخ الاحتياطية…",

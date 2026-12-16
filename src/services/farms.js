@@ -53,10 +53,62 @@ async function loadFarmProfileSettings(userId) {
 
 const farmSelectColumns = "id, name, country_code, country_name, region_code, region_name, location_name, latitude, longitude, created_by, created_at";
 
+let farmPlanColumnExists = true;
+
 async function fetchFarms() {
-  const { data, error } = await sb.from("farms").select(farmSelectColumns).order("created_at", { ascending: true });
-  if (error) throw error;
-  return data || [];
+  let result = await sb.from("farms").select(farmPlanColumnExists ? `${farmSelectColumns}, plan` : farmSelectColumns).order("created_at", { ascending: true });
+  if (result.error && farmPlanColumnExists && (result.error.code === "42703" || /plan/i.test(result.error.message || ""))) {
+    // Migration 007 has not been run: farms keep working in the cloud, as before.
+    farmPlanColumnExists = false;
+    result = await sb.from("farms").select(farmSelectColumns).order("created_at", { ascending: true });
+  }
+  if (result.error) throw result.error;
+  return result.data || [];
+}
+
+// A farm on a plan without cloud sync keeps its records in this browser, one copy per farm.
+function farmDataKey(farmId) {
+  return `${storageKey}:farm:${farmId}`;
+}
+
+function parseSavedFarmStore(text) {
+  const parsed = JSON.parse(text);
+  const loaded = emptyStore();
+  for (const resource of resources) {
+    if (Array.isArray(parsed[resource.id])) loaded[resource.id] = parsed[resource.id];
+  }
+  return loaded;
+}
+
+// The records of a farm that is not synced. The first time on a device, records that are already in the
+// account are copied here once (the farm used to be synced), and nothing is deleted from the account.
+async function loadBrowserFarmStore(farmId) {
+  try {
+    const saved = localStorage.getItem(farmDataKey(farmId));
+    if (saved) return parseSavedFarmStore(saved);
+  } catch (error) {
+    console.error("Could not load saved farm data.", error);
+    window.setTimeout(() => showToast("Saved data could not be read. The workspace started empty."), 0);
+    return emptyStore();
+  }
+  const importedKey = `fieldwise-cloud-import-v1:${farmId}`;
+  try {
+    if (localStorage.getItem(importedKey) === "done") return emptyStore();
+  } catch (error) {
+    return emptyStore();
+  }
+  try {
+    const fromAccount = await loadCloudRecords(farmId);
+    localStorage.setItem(importedKey, "done");
+    if (countBackupRecords(fromAccount)) {
+      localStorage.setItem(farmDataKey(farmId), JSON.stringify(fromAccount));
+      window.setTimeout(() => showToast("Records from your account were copied to this browser. They are no longer synced."), 0);
+    }
+    return fromAccount;
+  } catch (error) {
+    console.error("Could not copy the farm records from the account.", error);
+    return emptyStore(); // tried again the next time the farm is opened
+  }
 }
 
 async function loadFarmProfileAndRecords(userId) {
@@ -89,6 +141,7 @@ async function loadFarmRecords(farm, userId = currentUser?.id) {
   if (!farm?.id || !userId || currentUser?.id !== userId) return;
 
   currentFarmId = farm.id;
+  currentFarmPlan = normalizeFarmPlan(farm, farmPlanColumnExists);
   currentFarmName = farm.name || "My farm";
   farmRegion = getFarmRegion(farm);
   holidaySyncState = { status: "idle", error: "" };
@@ -104,7 +157,7 @@ async function loadFarmRecords(farm, userId = currentUser?.id) {
   }
 
   const [nextStore, membership] = await Promise.all([
-    loadCloudRecords(farm.id),
+    planHas("cloudSync") ? loadCloudRecords(farm.id) : loadBrowserFarmStore(farm.id),
     sb.from("farm_members").select("role").eq("farm_id", farm.id).eq("user_id", userId).maybeSingle(),
   ]);
   if (membership.error) throw membership.error;

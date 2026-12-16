@@ -29,7 +29,7 @@ src/
 styles/                    app.css + tailwind.css (base), vercel.css (look and motion layer, loaded last),
                            tailwind.input.css, about.css (landing page)
 supabase/migrations/       001_core.sql, 002_domain_tables.sql, 003_migrate_legacy_records.sql,
-                           004_team_invitations.sql, 005_equipment.sql, 006_farm_backups.sql
+                           004_team_invitations.sql, 005_equipment.sql, 006_farm_backups.sql, 007_farm_plans.sql
 scripts/generate-sql.js    generates 002 and 003 from src/data/db-schema.js
 samples/                   example workspace export (importable JSON)
 tests/                     node:test unit tests
@@ -65,6 +65,9 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor:
 
 6. `006_farm_backups.sql` – `farm_backups`: full copies of a farm kept in the database, for the optional
    cloud backups (see *Automatic browser backups* below). Hand-written, not generated.
+
+7. `007_farm_plans.sql` – `farms.plan` (`free` or `pro`): where a farm's records are kept (see *Plans* below).
+   **Read its header before running it: every existing farm becomes `free`.** Hand-written, not generated.
 
 Needs PostgreSQL 15+ (current Supabase projects). Every table has `farm_id`; links between tables use
 composite foreign keys `(farm_id, id)`, so a record can never point into another farm. Owners,
@@ -197,6 +200,33 @@ when records exist and no backup file was downloaded for 14 days; "Remind me lat
 These copies live in the browser only: clearing the site's data removes them, and private windows may not allow
 them. Download a file now and then for a copy that survives. The profile and region settings are not part of the
 backup file.
+
+## Plans: where records are kept
+
+| | Free | Paid (`pro`) |
+|---|---|---|
+| Records | in this browser only | saved to your account (cloud sync) |
+| Teams, invitations, tasks assigned to people | no | yes |
+| Cloud backup copies | no | yes |
+| Browser backups, backup files, reminders, Arabic | yes | yes |
+
+The plan belongs to the farm (`farms.plan`, migration `007`). A signed-in person on a free farm still has an account
+(sign-in, farm name, farm profile and weather settings stay there), but the **records** of the farm are saved in the
+browser, one copy per farm, and never sent to the database. What each plan includes is in `src/config/plans.js`.
+
+- **Existing farms.** Running `007` makes every existing farm `free`. The first time such a farm is opened in a
+  browser, the records already in the account are **copied once** to that browser (nothing is deleted from the
+  database) and from then on they are no longer synced. Every team member's browser gets its own copy and the copies
+  drift apart. To keep a farm in the cloud, set it to paid in the SQL editor:
+  `update public.farms set plan = 'pro' where id = '<farm id>';`
+- **Who can change a plan.** Only someone using the SQL editor or the service role. A database trigger stops the app's
+  API from changing it, and makes every farm created from the app `free`.
+- **Not run yet.** Until `007` is run the app keeps every farm in the cloud, as before.
+- **Payments are not connected.** Paid plans are not sold yet. When they are, the payment system should set `plan`.
+- **What the database enforces.** Today only cloud backups (`farm_backups`) require a paid farm in the database. For
+  cloud sync, teams and invitations the limit is applied by the app, so someone using the database API directly could
+  still write records. Enforce it in the database (row-level security on the record tables) when payments go live.
+- Records saved in the browser stay there after signing out. On a shared computer, clear the site's data.
 
 ## Arabic and right-to-left
 

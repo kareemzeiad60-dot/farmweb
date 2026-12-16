@@ -2,11 +2,11 @@
 
 async function commit(nextStore, cloudChanges = []) {
   noteBeforeChange(); // keeps how the farm looked before this session's first change
-  if (isSupabaseMode) {
-    if (!sb || !currentUser || !currentFarmId) {
-      showToast("Choose a farm before changing cloud records.");
-      return false;
-    }
+  if (isSupabaseMode && (!sb || !currentUser || !currentFarmId)) {
+    showToast("Choose a farm before changing cloud records.");
+    return false;
+  }
+  if (farmSyncsToCloud()) {
     const targetFarmId = currentFarmId;
     const targetUserId = currentUser.id;
     try {
@@ -25,7 +25,7 @@ async function commit(nextStore, cloudChanges = []) {
   const previous = store;
   store = nextStore;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(store));
+    localStorage.setItem(isSupabaseMode ? farmDataKey(currentFarmId) : storageKey, JSON.stringify(store));
   } catch (error) {
     store = previous;
     console.error("Could not save farm data.", error);

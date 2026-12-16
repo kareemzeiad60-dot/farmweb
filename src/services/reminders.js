@@ -32,7 +32,7 @@ function saveReminderSettings(patch) {
 // Which tasks the person is reminded about: everything for the owner, managers and local mode,
 // otherwise only the tasks assigned to them.
 function reminderTasks(source) {
-  if (!isSupabaseMode || canManageTeam()) return source.tasks;
+  if (!farmSyncsToCloud() || canManageTeam()) return source.tasks;
   const mine = new Set(source["farm-workers"].filter((worker) => worker.userId === currentUser?.id).map((worker) => worker.id));
   return source.tasks.filter((task) => mine.has(task.assignedTo));
 }
