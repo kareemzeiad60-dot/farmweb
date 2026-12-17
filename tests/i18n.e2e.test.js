@@ -101,3 +101,26 @@ test("no page is left in English when the language is Arabic", { timeout: 120000
     assert.deepEqual(leftovers, []);
   } finally { app.close(); }
 });
+
+test("the Excel export is in Arabic when the language is Arabic", { timeout: 120000 }, async () => {
+  const { readWorkbook } = require("./helpers/xlsx-read.js");
+  const app = await openLocal({ seed, language: "ar" });
+  try {
+    let captured = null;
+    app.window.downloadFile = (blob) => { captured = blob; };
+    app.window.eval("exportExcel()");
+    await app.sleep(800);
+    assert.ok(captured, "a file was downloaded");
+    const bytes = await new Promise((resolve) => {
+      const reader = new app.window.FileReader();
+      reader.onload = () => resolve(Buffer.from(reader.result));
+      reader.readAsArrayBuffer(captured);
+    });
+    const { sheetNames, sheets } = readWorkbook(bytes);
+    assert.ok(sheetNames.includes("بيانات المزرعة") && sheetNames.includes("المحاصيل") && sheetNames.includes("التذكيرات"), sheetNames.join(" | "));
+    const crops = sheets["المحاصيل"][0].map((cell) => cell.value);
+    assert.ok(crops.includes("اسم المحصول") && crops.includes("آخر تحديث"));
+    const details = Object.fromEntries(sheets["بيانات المزرعة"].slice(1).map((row) => [row[0].value, row[1]?.value]));
+    assert.equal(details["الخطة"], "نسخة محلية (بدون حساب)");
+  } finally { app.close(); }
+});

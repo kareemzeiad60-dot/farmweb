@@ -56,3 +56,14 @@ Object.assign(window.FIELDWISE_AR.texts, {
   "Records from your account were copied to this browser. They are no longer synced.": "تم نسخ السجلات من حسابك إلى هذا المتصفح. لم تعد تتزامن.",
   "Could not copy the farm records from the account.": "تعذّر نسخ سجلات المزرعة من الحساب.",
 });
+
+// ---- Excel export: farm details, finance summary, reminders, team ----
+Object.assign(window.FIELDWISE_AR.texts, {
+  "Farm details": "بيانات المزرعة", "Detail": "البند", "Value": "القيمة", "Address": "العنوان", "Weather region": "منطقة الطقس",
+  "Work hours": "ساعات العمل", "Weekly hours": "ساعات العمل الأسبوعية", "Hidden modules": "الوحدات المخفية",
+  "Local preview (no account)": "نسخة محلية (بدون حساب)", "Paid plan": "الخطة المدفوعة", "Free plan": "الخطة المجانية",
+  "In your account (cloud)": "في حسابك (السحابة)", "Exported by": "صدّره", "Exported on": "تاريخ التصدير",
+  "Finance summary": "ملخص المالية", "Item": "البند", "Total income": "إجمالي الإيرادات", "Total expenses": "إجمالي المصروفات", "Net": "الصافي",
+  "Service records": "سجلات الصيانة", "Total service cost": "إجمالي تكلفة الصيانة", "Updated": "آخر تحديث",
+  "Invitation pending": "دعوة قيد الانتظار", "Crops": "المحاصيل",
+});
