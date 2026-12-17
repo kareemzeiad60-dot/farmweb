@@ -150,11 +150,18 @@ on PostgreSQL (migrations 001-004, RLS and the team functions) but those checks 
 
 The account menu (top right) has:
 
-- **Export to Excel** – all your records as an `.xlsx` workbook: a Summary sheet, then one sheet per
-  section that has records. Relations show names instead of ids (a crop's field, a service's machine),
-  dates are real Excel dates, money has a number format, equipment sheets add *Warranty status* and
-  *Next service* columns, and each sheet has a frozen header row and filters. Every list page also has an
-  **Export to Excel** button for just that section (header-only when it is empty). The download button at
+- **Export to Excel** – everything the farm has in Fieldwise, as one `.xlsx` workbook:
+  - **Summary** (sections and record counts) and **Farm details**: name, size, address, location, weather region,
+    country, currency, organic, working hours per day and week, active and hidden modules, plan, where the records
+    are kept, who exported it and when.
+  - One sheet per section that has records, with **every field**. Relations show names instead of ids (a crop's
+    field, a service's machine), dates are real Excel dates, money has a number format, and each sheet has a frozen
+    header row, filters and *Created* / *Updated* columns. Equipment adds *Warranty status*, *Next service*,
+    *Service records* and *Total service cost*; crop fields add the number of crops.
+  - **Finance summary** (total income, expenses, net, and totals per category), **Reminders** (what is overdue or due
+    in the next 30 days) and, for the owner and managers of a synced farm, **Team** (members and pending invitations).
+  Every list page also has an **Export to Excel** button for just that section (header-only when it is empty). The
+  download button at
   the bottom of the sidebar does the same as the menu item. Anyone who can see the data can export it.
 - **Download a backup** – everything in one JSON file that can be restored later.
 - **Restore from a backup** – loads such a JSON file.

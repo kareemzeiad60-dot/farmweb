@@ -29,7 +29,7 @@ window.FIELDWISE_AR = (() => {
     "Synced to your account": "متزامن مع حسابك",
     "Synced to your account · {}": "متزامن مع حسابك · {1}",
     "Export to Excel": "تصدير إلى إكسل",
-    "All your records as an .xlsx file": "كل سجلاتك في ملف xlsx",
+    "Farm details and all your records as an .xlsx file": "بيانات المزرعة وكل سجلاتك في ملف xlsx",
     "Download a backup": "تنزيل نسخة احتياطية",
     "Everything in one JSON file you can restore later": "كل شيء في ملف JSON واحد يمكنك استعادته لاحقًا",
     "Restore from a backup": "استعادة من نسخة احتياطية",

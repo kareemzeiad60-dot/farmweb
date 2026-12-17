@@ -78,14 +78,14 @@ test("Export to Excel: one sheet per section with records, names instead of ids"
   assert.match(file.name, /^fieldwise-[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.xlsx$/);
   assert.equal(file.type, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   const { sheetNames, sheets } = file.book;
-  assert.deepEqual(sheetNames, ["Summary", "Crop Fields", "Crops", "Equipment", "Service Log", "Income & Expenses"], "empty sections are left out");
+  assert.deepEqual(sheetNames, ["Summary", "Farm details", "Crop Fields", "Crops", "Equipment", "Service Log", "Income & Expenses", "Finance summary", "Reminders"], "empty sections are left out");
 
   const summary = sheets.Summary.map((row) => row.map((cell) => cell.value));
   assert.deepEqual(summary.slice(3), [["Section", "Records"], ["Crop Fields", "1"], ["Crops", "2"], ["Equipment", "2"], ["Service Log", "1"], ["Income & Expenses", "1"]]);
 
   const crops = sheets.Crops;
   const header = crops[0].map((cell) => cell.value);
-  assert.ok(header.includes("Field") && header.includes("Planting date") && header[header.length - 1] === "Created");
+  assert.ok(header.includes("Field") && header.includes("Planting date") && header[header.length - 2] === "Created" && header[header.length - 1] === "Updated");
   const wheat = byHeader(crops, 1);
   assert.equal(wheat["Crop name"].value, "Wheat \u0642\u0645\u062d");
   assert.equal(wheat.Field.value, "North Field", "relation shows the field name, not its id");
@@ -108,6 +108,35 @@ test("Export to Excel: one sheet per section with records, names instead of ids"
 
   const financeHeader = sheets["Income & Expenses"][0].map((cell) => cell.value);
   assert.ok(financeHeader.some((label) => /^Amount \(.+\)$/.test(label)), "amount column names the currency");
+  app.close();
+});
+
+test("Export to Excel also holds the farm's details, totals, reminders and counts worked out from other records", { timeout: 120000 }, async () => {
+  const app = await openApp({ tables: sampleTables() });
+  const file = await download(app, () => app.document.querySelector("#export-excel").click());
+  const { sheets } = file.book;
+  const details = Object.fromEntries(sheets["Farm details"].slice(1).map((row) => [row[0].value, row[1]?.value]));
+  assert.equal(details["Farm name"], "Fake Farm");
+  assert.equal(details.Currency, "EGP");
+  assert.equal(details["Weekly hours"], "56");
+  assert.equal(details["Work hours · Mon"], "8");
+  assert.match(details["Active Modules"], /Crops.*Finance/);
+  assert.equal(details["Total records"], "7");
+  assert.equal(details.Plan, "Paid plan");
+  assert.match(details["Exported on"], /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/);
+
+  const finance = sheets["Finance summary"].map((row) => row.map((cell) => cell.value));
+  assert.deepEqual(finance.slice(3, 6), [["Total income", "1500.5"], ["Total expenses", "0"], ["Net", "1500.5"]]);
+  assert.deepEqual(finance[finance.length - 1].slice(0, 3), ["Income", "Sales", "1"]);
+
+  const reminders = sheets.Reminders.map((row) => row.map((cell) => cell.value));
+  assert.deepEqual(reminders[0], ["Type", "Name", "Due date", "Status"]);
+  assert.ok(reminders.some((row) => row[0] === "Equipment service" && row[1] === "Pump"));
+
+  assert.equal(byHeader(sheets["Crop Fields"], 1).Crops.value, "1", "crops counted per field");
+  assert.equal(byHeader(sheets.Equipment, 2)["Service records"].value, "1");
+  assert.equal(byHeader(sheets.Equipment, 1)["Service records"].value, "0");
+  assert.ok(Object.keys(byHeader(sheets.Equipment, 1)).includes("Total service cost") || sheets.Equipment[0].some((cell) => cell.value === "Total service cost"));
   app.close();
 });
 

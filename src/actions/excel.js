@@ -1,4 +1,5 @@
-// Export to Excel (.xlsx): one sheet per section, readable names instead of ids.
+// Export to Excel (.xlsx): the farm's details, one sheet per section with readable names instead of ids,
+// finance totals, reminders and the team. The extra sheets are built in excel-farm.js.
 
 function excelRecordLabel(record) {
   return record.name || record.hiveNumber || record.title || record.id;
@@ -27,22 +28,40 @@ function excelSheetForResource(resource) {
   const header = resource.fields.map((field) => tr(
     field.name === "amount" && resource.id === "financial-records" ? `Amount (${farmProfile.currency})` : field.label,
   ));
-  const extraColumns = resource.id === "equipment"
-    ? [["Warranty status", warrantyText], ["Next service", nextServiceText]]
-    : [];
-  const rows = [[...header, ...extraColumns.map(([label]) => tr(label)), tr("Created")]];
+  const extraColumns = excelExtraColumns(resource);
+  const rows = [[...header, ...extraColumns.map(([label]) => tr(label)), tr("Created"), tr("Updated")]];
+  const day = (value) => (value ? { date: String(value).slice(0, 10) } : null);
   for (const record of store[resource.id]) {
     rows.push([
       ...resource.fields.map((field) => excelCellValue(field, record)),
-      ...extraColumns.map(([, getText]) => tr(getText(record)) || null),
-      record.createdAt ? { date: String(record.createdAt).slice(0, 10) } : null,
+      ...extraColumns.map(([, getValue]) => {
+        const value = getValue(record);
+        return value === "" || value === undefined ? null : typeof value === "string" ? tr(value) : value;
+      }),
+      day(record.createdAt),
+      day(record.updatedAt),
     ]);
   }
   return { name: tr(resource.nav), rows };
 }
 
+// Columns worked out from other records, after the fields of the section.
+function excelExtraColumns(resource) {
+  if (resource.id === "equipment") {
+    const services = (record) => store["equipment-services"].filter((service) => service.equipment === record.id);
+    return [
+      ["Warranty status", warrantyText],
+      ["Next service", nextServiceText],
+      ["Service records", (record) => services(record).length],
+      ["Total service cost", (record) => ({ money: services(record).reduce((sum, service) => sum + (Number(service.cost) || 0), 0) })],
+    ];
+  }
+  if (resource.id === "crop-fields") return [["Crops", (record) => store.crops.filter((crop) => crop.field === record.id).length]];
+  return [];
+}
+
 // resourceId: export just that section (even when empty). Without it: every section that has records.
-function buildExcelSheets(resourceId) {
+function buildExcelSheets(resourceId, { team = null } = {}) {
   if (resourceId) return [excelSheetForResource(resourceById.get(resourceId))];
   const filled = resources.filter((resource) => store[resource.id].length);
   if (!filled.length) return [];
@@ -56,12 +75,16 @@ function buildExcelSheets(resourceId) {
       ...filled.map((resource) => [tr(resource.nav), store[resource.id].length]),
     ],
   };
-  return [summary, ...filled.map(excelSheetForResource)];
+  return [
+    summary, excelDetailsSheet(), ...filled.map(excelSheetForResource),
+    excelFinanceSheet(), excelRemindersSheet(), excelTeamSheet(team),
+  ].filter(Boolean);
 }
 
 async function exportExcel(resourceId) {
   try {
-    const sheets = buildExcelSheets(resourceId);
+    const team = resourceId ? null : await excelTeamRows();
+    const sheets = buildExcelSheets(resourceId, { team });
     if (!sheets.length) {
       showToast("There are no records to export yet.");
       return;
