@@ -10,8 +10,12 @@ const planFeatures = {
 
 // A farm with no plan column (migration 007 not run yet) keeps working as before: cloud.
 function normalizeFarmPlan(farm, planColumnExists = true) {
-  if (farm?.plan === "pro" || farm?.plan === "free") return farm.plan;
-  return planColumnExists ? "free" : "pro";
+  if (!planColumnExists) return "pro";
+  if (farm?.plan === "pro") {
+    // A paid period that has ended: the farm is free again (the database does the same in farm_has_paid_plan)
+    return farm.plan_expires_at && Date.parse(farm.plan_expires_at) <= Date.now() ? "free" : "pro";
+  }
+  return "free";
 }
 
 function planHas(feature, plan = currentFarmPlan) {
@@ -29,3 +33,8 @@ function farmKeepsDataInBrowser() {
 }
 
 const plansPageHref = "index.html#plans";
+
+// Where "see plans" and "upgrade" lead: the billing page when signed in, otherwise the public plans.
+function upgradeHref() {
+  return isSupabaseMode ? "#/billing" : plansPageHref;
+}

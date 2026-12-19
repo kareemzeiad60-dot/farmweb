@@ -29,7 +29,7 @@ src/
 styles/                    app.css + tailwind.css (base), vercel.css (look and motion layer, loaded last),
                            tailwind.input.css, about.css (landing page)
 supabase/migrations/       001_core.sql, 002_domain_tables.sql, 003_migrate_legacy_records.sql,
-                           004_team_invitations.sql, 005_equipment.sql, 006_farm_backups.sql, 007_farm_plans.sql
+                           004_team_invitations.sql, 005_equipment.sql, 006_farm_backups.sql, 007_farm_plans.sql, 008_billing.sql
 scripts/generate-sql.js    generates 002 and 003 from src/data/db-schema.js
 samples/                   example workspace export (importable JSON)
 tests/                     node:test unit tests
@@ -68,6 +68,9 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor:
 
 7. `007_farm_plans.sql` – `farms.plan` (`free` or `pro`): where a farm's records are kept (see *Plans* below).
    **Read its header before running it: every existing farm becomes `free`.** Hand-written, not generated.
+
+8. `008_billing.sql` – paid periods (`farms.plan_expires_at`), `farm_payments`, and the functions the payment webhook
+   uses (see *Payments* below). Hand-written, not generated.
 
 Needs PostgreSQL 15+ (current Supabase projects). Every table has `farm_id`; links between tables use
 composite foreign keys `(farm_id, id)`, so a record can never point into another farm. Owners,
@@ -234,6 +237,58 @@ browser, one copy per farm, and never sent to the database. What each plan inclu
   cloud sync, teams and invitations the limit is applied by the app, so someone using the database API directly could
   still write records. Enforce it in the database (row-level security on the record tables) when payments go live.
 - Records saved in the browser stay there after signing out. On a shared computer, clear the site's data.
+
+## Payments (Paymob)
+
+A farm owner pays for a **paid period** of one month or one year, in Egyptian pounds, on Paymob's page (card or mobile
+wallet). Open **Plan and billing** in the account menu (`#/billing`). Prices are set in two places that must match:
+`supabase/functions/_shared/billing.mjs` (what is charged, in piastres) and `src/config/billing.js` (what is shown);
+`tests/billing.test.js` fails if they differ. Current prices: 199 EGP a month, 1,990 EGP a year. **Change them to your own.**
+
+How it works:
+
+1. The app calls the `create-checkout` Edge Function with the farm id and the period. The function checks that the
+   caller owns the farm, takes the price from its own table (the browser sends no amount), saves a `pending` row in
+   `farm_payments`, creates a Paymob *intention* and returns the checkout link. The app opens it.
+2. The person pays on Paymob and comes back to `app.html?payment=return#/billing`. The app waits (up to about a minute)
+   for the plan to change.
+3. Paymob calls the `paymob-webhook` function. It checks the HMAC signature, that the payment is known, and that the
+   amount and currency are the ones saved; then `apply_farm_payment` marks the payment paid and sets
+   `plan = 'pro'` and `plan_expires_at` (one month or one year after the later of now and the current end date). The
+   database function does nothing the second time it is called for the same payment, so a repeated callback is safe.
+4. The farm syncs to the account while `plan_expires_at` is in the future. After it, the farm is free again: the app
+   continues from the copy of the records that a paid farm also keeps in each browser, and nothing is deleted from
+   the account. When a farm becomes paid, the app loads its records from the account and offers to upload the ones that
+   were only in the browser.
+
+Set up (about 20 minutes):
+
+1. In Paymob (Egypt): note the **secret key** and **public key** (Settings → Developers), create a card integration
+   (and a mobile-wallet one if you want wallets) and note their **integration ids**, and note the **HMAC secret**.
+   Start in **test mode** with test keys and test integration ids.
+2. Run `supabase/migrations/008_billing.sql` (after 001-007).
+3. Set the secrets and deploy the functions with the Supabase CLI:
+   ```
+   supabase secrets set PAYMOB_SECRET_KEY=... PAYMOB_PUBLIC_KEY=... PAYMOB_HMAC_SECRET=... \
+     PAYMOB_INTEGRATION_IDS=1234,5678 APP_URL=https://your-site.example
+   supabase functions deploy create-checkout
+   supabase functions deploy paymob-webhook --no-verify-jwt
+   ```
+   (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.)
+4. In the Paymob dashboard set the *Transaction processed callback* of the integration to
+   `https://<project-ref>.supabase.co/functions/v1/paymob-webhook`. The app also sends this address with every payment.
+5. Pay with a Paymob **test card** from a test farm and check: the payment row becomes `paid`, the farm shows the end
+   date, and the topbar says "Synced to your account". Only then switch to live keys and ids.
+
+What is tested and what is not: the signature check, the callback and checkout handlers, the amount and currency
+checks, the owner-only rule, the SQL functions (on real PostgreSQL) and the app's pages are tested without Paymob.
+**Nothing here has been run against Paymob itself**: the request and callback formats follow Paymob's published
+documentation, so run the test-mode payment in step 5 before taking real money.
+
+Limits: paid periods **do not renew by themselves** (the app warns 14 days before the end); refunds and
+chargebacks are handled by hand in Paymob and, if needed, with an `update` on `farms.plan_expires_at` in the SQL editor
+(the webhook logs a reversal but does not change the plan); receipts come from Paymob; a farm set to `pro` by hand with
+no end date is never charged. Only the owner can pay.
 
 ## Arabic and right-to-left
 

@@ -86,7 +86,7 @@ function renderBackupsPage() {
 function renderBackupTargetChoice() {
   if (!cloudBackupsAvailable) return "";
   if (farmKeepsDataInBrowser()) {
-    return `<p class="team-note">Cloud copies, and cloud sync for your records, are part of the paid plan. <a href="${plansPageHref}">See plans</a></p>`;
+    return `<p class="team-note">Cloud copies, and cloud sync for your records, are part of the paid plan. <a href="${upgradeHref()}">See plans</a></p>`;
   }
   if (!isSupabaseMode) {
     return '<p class="team-note">Sign in to also keep backup copies in the cloud, where they survive a cleared browser and work from any device.</p>';

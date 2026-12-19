@@ -41,7 +41,7 @@ function renderTeamPage() {
     return `${renderTeamHeading("People who can work in this farm.")}
       <section class="panel-card empty-state"><span class="empty-symbol">♙</span><h2>Teams are part of the paid plan</h2>
       <p>On the free plan the records of ${escapeHtml(currentFarmName)} stay in this browser for one person. The paid plan syncs them to your account and lets you invite managers, workers and viewers.</p>
-      <a class="button button-quiet" href="${plansPageHref}">See plans</a></section>`;
+      <a class="button button-quiet" href="${upgradeHref()}">See plans</a></section>`;
   }
 
   if (!canManageTeam()) {

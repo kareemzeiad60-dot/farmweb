@@ -67,3 +67,43 @@ Object.assign(window.FIELDWISE_AR.texts, {
   "Service records": "سجلات الصيانة", "Total service cost": "إجمالي تكلفة الصيانة", "Updated": "آخر تحديث",
   "Invitation pending": "دعوة قيد الانتظار", "Crops": "المحاصيل",
 });
+
+// ---- Plan and billing ----
+(() => {
+  const { texts, patterns, days } = window.FIELDWISE_AR;
+  Object.assign(texts, {
+    "Plan and billing": "الخطة والدفع", "Upgrade, renew and see payments": "رقّ خطتك وجدّدها واطّلع على المدفوعات",
+    "ACCOUNT": "الحساب", "PRICES": "الأسعار", "HISTORY": "السجل", "MONTHLY": "شهري", "YEARLY": "سنوي", "per month": "في الشهر", "per year": "في السنة",
+    "Paid plan": "الخطة المدفوعة", "Free plan": "الخطة المجانية", "Payments": "المدفوعات", "Date": "التاريخ", "Period": "المدة", "Amount": "المبلغ",
+    "Paid": "مدفوع", "Waiting": "بانتظار الدفع", "Failed": "فشلت", "1 year": "سنة واحدة", "1 month": "شهر واحد", "No payments yet.": "لا توجد مدفوعات بعد.",
+    "Loading payments…": "جارٍ تحميل المدفوعات…", "Sign in to choose a plan": "سجّل الدخول لاختيار خطة",
+    "A plan belongs to a farm in your account. Sign in and open your farm to upgrade.": "الخطة تخص مزرعة في حسابك. سجّل الدخول وافتح مزرعتك للترقية.",
+    "This farm has a paid plan with no end date. Your records sync to your account.": "هذه المزرعة لها خطة مدفوعة بلا تاريخ انتهاء. تتزامن سجلاتك مع حسابك.",
+    "Your paid plan runs until": "خطتك المدفوعة سارية حتى",
+    "Paid periods do not renew by themselves. Pay again before the end date to keep syncing.": "الفترات المدفوعة لا تتجدد تلقائيًا. ادفع مرة أخرى قبل تاريخ الانتهاء لتستمر المزامنة.",
+    "Your paid plan ended on": "انتهت خطتك المدفوعة في",
+    "The records stay in this browser and in your account; new changes are saved in this browser only.": "تبقى السجلات في هذا المتصفح وفي حسابك؛ والتغييرات الجديدة تُحفظ في هذا المتصفح فقط.",
+    "Your records are saved in this browser only. A paid plan syncs them to your account and adds teams and cloud backup copies.": "سجلاتك محفوظة في هذا المتصفح فقط. الخطة المدفوعة تزامنها مع حسابك وتضيف الفرق والنسخ الاحتياطية السحابية.",
+    "Your records saved to your account and available on every device": "سجلاتك محفوظة في حسابك ومتاحة على كل الأجهزة",
+    "Teams: invite managers, workers and viewers": "الفريق: ادعُ مديرين وعمالًا ومشاهدين", "Cloud backup copies": "نسخ احتياطية سحابية",
+    "Extend your paid plan": "مدّد خطتك المدفوعة", "Upgrade this farm": "رقّ هذه المزرعة",
+    "Pay for one month at a time.": "ادفع لشهر واحد في كل مرة.", "Pay for 1 month": "ادفع لمدة شهر", "Pay for 1 year": "ادفع لمدة سنة",
+    "Add 1 month": "أضف شهرًا", "Add 1 year": "أضف سنة", "Only the farm owner can pay for the plan.": "يمكن لمالك المزرعة فقط دفع قيمة الخطة.",
+    "Payment is made on Paymob's secure page with a card or a mobile wallet. Fieldwise never sees your card number. Paid periods do not renew by themselves.": "يتم الدفع على صفحة Paymob الآمنة بالبطاقة أو المحفظة الإلكترونية. فيلدوايز لا يرى رقم بطاقتك أبدًا. الفترات المدفوعة لا تتجدد تلقائيًا.",
+    "Checking your payment… this can take a few seconds.": "جارٍ التحقق من الدفع… قد يستغرق ذلك بضع ثوانٍ.",
+    "Save {} compared with paying monthly.": "وفّر {1} مقارنة بالدفع الشهري.",
+    "Billing is not set up in the database yet. Run supabase/migrations/008_billing.sql in the Supabase SQL editor.": "الدفع غير مُعدّ في قاعدة البيانات بعد. شغّل الملف supabase/migrations/008_billing.sql في محرر SQL.",
+    "Payments could not be read.": "تعذّرت قراءة المدفوعات.",
+    "Payments are not set up yet. Please try again later.": "الدفع غير مُعدّ بعد. حاول مرة أخرى لاحقًا.",
+    "This farm already has a paid plan with no end date.": "هذه المزرعة لها خطة مدفوعة بلا تاريخ انتهاء بالفعل.",
+    "The payment service could not start the payment. Please try again.": "تعذّر على خدمة الدفع بدء العملية. حاول مرة أخرى.",
+    "Sign in again to pay.": "سجّل الدخول مرة أخرى للدفع.", "Sign in to pay for the plan.": "سجّل الدخول لدفع قيمة الخطة.",
+    "Payments are not available right now. Please try again later.": "الدفع غير متاح حاليًا. حاول مرة أخرى لاحقًا.",
+    "Could not start the payment.": "تعذّر بدء الدفع.", "Could not check the payment.": "تعذّر التحقق من الدفع.",
+    "Your paid plan is active. Your records now sync to your account.": "خطتك المدفوعة مفعّلة. تتزامن سجلاتك الآن مع حسابك.",
+    "We have not received the payment confirmation yet. It can take a few minutes; the plan updates by itself.": "لم يصلنا تأكيد الدفع بعد. قد يستغرق دقائق، وتتحدث الخطة تلقائيًا.",
+    "Upload the {} record(s) kept in this browser to your account? Records with the same id are replaced by the browser's copy.": "رفع {1} سجل محفوظ في هذا المتصفح إلى حسابك؟ السجلات التي لها نفس المعرّف تُستبدل بنسخة المتصفح.",
+    "Your records are now saved to your account.": "سجلاتك الآن محفوظة في حسابك.", "Paid plan ends": "انتهاء الخطة المدفوعة",
+  });
+  patterns.push([/^\((\d+) days? left\)\.$/, (m) => `(متبقي ${days(m[1])}).`]);
+})();

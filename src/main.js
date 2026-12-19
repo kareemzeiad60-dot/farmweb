@@ -90,6 +90,13 @@ document.addEventListener("click", (event) => {
     });
     return;
   }
+  if (action.dataset.action === "pay-plan") {
+    startCheckout(action.dataset.period).catch((error) => {
+      console.error("Could not start the payment.", error);
+      showToast("Payments are not available right now. Please try again later.");
+    });
+    return;
+  }
   const backupActions = {
     "backup-now": () => backupNow(),
     "restore-backup": () => restoreBackup(action.dataset.id, action.dataset.where),
@@ -228,6 +235,11 @@ document.querySelector("#import-data").addEventListener("click", () => {
   profileToggle.setAttribute("aria-expanded", "false");
   importFile.click();
 });
+document.querySelector("#open-billing").addEventListener("click", () => {
+  profileMenu.hidden = true;
+  profileToggle.setAttribute("aria-expanded", "false");
+  location.hash = "#/billing";
+});
 document.querySelector("#language-toggle").addEventListener("click", () => setLanguage(isArabic() ? "en" : "ar"));
 document.querySelector("#open-backups").addEventListener("click", () => {
   profileMenu.hidden = true;
@@ -313,3 +325,4 @@ document.addEventListener("change", (event) => {
 window.addEventListener("hashchange", render);
 render();
 void initializeSupabase();
+handlePaymentReturn(); // coming back from Paymob: wait for the plan to update

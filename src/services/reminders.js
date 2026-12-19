@@ -58,6 +58,12 @@ function collectReminders(today = localIsoDate(), leadDays = reminderSettings().
     const warranty = String(record.status).toLowerCase() === "retired" ? { key: "none" } : warrantyState(record, today);
     if (warranty.key === "expiring") add("warranty", "equipment", record, record.name || "", warranty.date, { lead: equipmentWarrantySoonDays });
   }
+  const planEnd = planEndDate();
+  if (planEnd && currentRole === "owner") {
+    const planLead = Math.max(leadDays, 14);
+    const days = daysBetween(today, planEnd.slice(0, 10));
+    if (days <= planLead) items.push({ id: "plan:" + currentFarmId, kind: "plan", resourceId: "billing", recordId: "", name: currentFarmName, date: planEnd.slice(0, 10), days, level: days < 0 ? "overdue" : days === 0 ? "today" : "soon", byHours: false });
+  }
   for (const crop of source.crops) {
     if (crop.harvestDate && (crop.status === "Growing" || crop.status === "Planned")) add("harvest", "crops", crop, crop.name || "", crop.harvestDate);
   }
@@ -74,10 +80,11 @@ function reminderWhenText(item) {
 }
 
 const reminderKindLabels = {
-  task: "Task", service: "Equipment service", warranty: "Warranty ends", harvest: "Expected harvest", season: "Planting season starts",
+  plan: "Paid plan ends", task: "Task", service: "Equipment service", warranty: "Warranty ends", harvest: "Expected harvest", season: "Planting season starts",
 };
 
 function reminderLink(item) {
+  if (item.kind === "plan") return "#/billing";
   return `#/${item.resourceId}/edit/${encodeURIComponent(item.recordId)}`;
 }
 
