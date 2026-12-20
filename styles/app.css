@@ -903,3 +903,16 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 .reminders-button:hover { background: var(--vc-surface-2, #1a1a1d); }
 .check-field { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; }
 .check-field input { flex: none; width: auto; min-height: 0; }
+
+/* Plan and billing */
+.price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0 14px; }
+.price-card { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
+.price-card .eyebrow, .price-card p { margin: 0; }
+.price-amount strong { font-size: 24px; }
+.price-amount small { color: var(--muted); }
+.price-card .button { margin-top: 8px; }
+.plan-list { margin: 10px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.billing-warning { color: #f59e0b; }
+
+/* "Showing 100 of 5,000" under a list */
+.list-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }

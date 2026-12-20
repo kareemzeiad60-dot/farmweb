@@ -13,7 +13,7 @@ function myTasks() {
 function renderMyTasks() {
   const heading = `<div class="page-heading"><div><p class="eyebrow">FARM MANAGEMENT</p><h1>My tasks</h1><p class="page-subtitle">Work assigned to you in ${escapeHtml(currentFarmName)}.</p></div></div>`;
   if (farmKeepsDataInBrowser()) {
-    return `${heading}<section class="panel-card empty-state"><span class="empty-symbol">☷</span><h2>Assigning tasks to people is a paid feature</h2><p>On the free plan your records stay in this browser for one person. Cloud sync and teams are part of the paid plan.</p><a class="button button-quiet" href="${plansPageHref}">See plans</a></section>`;
+    return `${heading}<section class="panel-card empty-state"><span class="empty-symbol">☷</span><h2>Assigning tasks to people is a paid feature</h2><p>On the free plan your records stay in this browser for one person. Cloud sync and teams are part of the paid plan.</p><a class="button button-quiet" href="${upgradeHref()}">See plans</a></section>`;
   }
   if (!isSupabaseMode) {
     return `${heading}<section class="panel-card empty-state"><span class="empty-symbol">☷</span><h2>Sign in to see your tasks</h2><p>Tasks are assigned to people with their own account.</p></section>`;

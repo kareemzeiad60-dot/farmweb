@@ -16,7 +16,10 @@ async function commit(nextStore, cloudChanges = []) {
       showToast(`Changes were not synced: ${error.message || "Cloud service request failed."}`);
       return false;
     }
-    if (currentFarmId === targetFarmId && currentUser?.id === targetUserId) store = nextStore;
+    if (currentFarmId === targetFarmId && currentUser?.id === targetUserId) {
+      store = nextStore;
+      mirrorFarmToBrowser();
+    }
     scheduleAutoBackup();
     noteSaved();
     return true;

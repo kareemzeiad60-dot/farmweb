@@ -26,6 +26,7 @@ function updateAccountUi() {
   updateSaveStatus();
   signOutButton.hidden = !currentUser;
   importLocalDataButton.hidden = !(currentUser && farmSyncsToCloud());
+  document.querySelector("#open-billing").hidden = !currentUser;
 }
 
 function renderFarmPopover() {

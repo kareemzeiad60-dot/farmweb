@@ -53,17 +53,35 @@ async function loadFarmProfileSettings(userId) {
 
 const farmSelectColumns = "id, name, country_code, country_name, region_code, region_name, location_name, latitude, longitude, created_by, created_at";
 
+// Columns to ask for, from the newest database to the oldest: with the paid period (migration 008), with the
+// plan (007), and without either (before 007: every farm stays in the cloud, as before).
+const farmPlanSelects = [`${farmSelectColumns}, plan, plan_expires_at`, `${farmSelectColumns}, plan`, farmSelectColumns];
+let farmPlanSelectIndex = 0;
 let farmPlanColumnExists = true;
 
 async function fetchFarms() {
-  let result = await sb.from("farms").select(farmPlanColumnExists ? `${farmSelectColumns}, plan` : farmSelectColumns).order("created_at", { ascending: true });
-  if (result.error && farmPlanColumnExists && (result.error.code === "42703" || /plan/i.test(result.error.message || ""))) {
-    // Migration 007 has not been run: farms keep working in the cloud, as before.
-    farmPlanColumnExists = false;
-    result = await sb.from("farms").select(farmSelectColumns).order("created_at", { ascending: true });
+  for (;;) {
+    const result = await sb.from("farms").select(farmPlanSelects[farmPlanSelectIndex]).order("created_at", { ascending: true });
+    const missingColumn = result.error && (result.error.code === "42703" || /plan/i.test(result.error.message || ""));
+    if (missingColumn && farmPlanSelectIndex < farmPlanSelects.length - 1) {
+      farmPlanSelectIndex += 1;
+      farmPlanColumnExists = farmPlanSelectIndex < 2;
+      continue;
+    }
+    if (result.error) throw result.error;
+    return result.data || [];
   }
-  if (result.error) throw result.error;
-  return result.data || [];
+}
+
+// While a farm is paid its records are also kept in this browser, so when the paid period ends the free plan
+// continues from the latest copy instead of an old one.
+function mirrorFarmToBrowser() {
+  if (!farmSyncsToCloud()) return;
+  try {
+    localStorage.setItem(farmDataKey(currentFarmId), JSON.stringify(store));
+  } catch (error) {
+    // Only a convenience: no space or no storage is not a problem for the records in the account.
+  }
 }
 
 // A farm on a plan without cloud sync keeps its records in this browser, one copy per farm.
@@ -142,6 +160,7 @@ async function loadFarmRecords(farm, userId = currentUser?.id) {
 
   currentFarmId = farm.id;
   currentFarmPlan = normalizeFarmPlan(farm, farmPlanColumnExists);
+  currentFarmPlanExpiresAt = farm.plan === "pro" ? farm.plan_expires_at || null : null;
   currentFarmName = farm.name || "My farm";
   farmRegion = getFarmRegion(farm);
   holidaySyncState = { status: "idle", error: "" };
@@ -164,6 +183,7 @@ async function loadFarmRecords(farm, userId = currentUser?.id) {
   if (currentUser?.id !== userId || currentFarmId !== farm.id) return;
 
   store = nextStore;
+  mirrorFarmToBrowser();
   currentRole = membership.data?.role || null;
   updateAccountUi();
   render();

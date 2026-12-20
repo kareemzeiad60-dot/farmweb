@@ -166,9 +166,13 @@ function xlsxCellLength(cell) {
   return 0;
 }
 
+const xlsxMaxRows = 1048576; // an Excel sheet can not hold more
+
 function xlsxSheetXml(sheet) {
   const rows = sheet.rows;
-  const columnCount = Math.max(1, ...rows.map((row) => row.length));
+  if (rows.length > xlsxMaxRows) throw new Error(`A sheet can hold ${xlsxMaxRows} rows; "${sheet.name}" has ${rows.length}.`);
+  // not Math.max(...rows.map(...)): spreading a couple of hundred thousand rows overflows the call stack
+  const columnCount = rows.reduce((most, row) => Math.max(most, row.length), 1);
   const widths = sheet.widths || Array.from({ length: columnCount }, (_, column) => {
     const longest = Math.max(...rows.slice(0, 500).map((row) => xlsxCellLength(row[column])), 4);
     return Math.min(Math.max(longest + 3, 9), 48);

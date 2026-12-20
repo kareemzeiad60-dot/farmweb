@@ -18,12 +18,12 @@ class Loader extends ResourceLoader {
 
 // tables: { tableName: rows[] }. missingTables: names that answer like a table that does not exist.
 // plan: "pro" (records in the account, the default here) or "free" (records stay in the browser). storage: localStorage items to start with.
-async function openApp({ role = "owner", tables = {}, missingTables = [], plan = "pro", localhost = false, storage = {} } = {}) {
+async function openApp({ role = "owner", tables = {}, missingTables = [], plan = "pro", planExpiresAt = null, localhost = false, search = "", storage = {}, checkout = async () => ({ data: { checkoutUrl: "https://pay.test/checkout" }, error: null }) } = {}) {
   const calls = [];
   const now = "2026-11-16T19:00:12Z";
   const data = {
     farm_profiles: [{ id: USER, farm_id: FARM, farm_name: "Fake Farm" }],
-    farms: [{ id: FARM, name: "Fake Farm", country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: now, plan }],
+    farms: [{ id: FARM, name: "Fake Farm", country_code: "EG", country_name: "Egypt", region_code: "EG-GH", region_name: "x", location_name: "x", latitude: 30.7, longitude: 31, created_by: USER, created_at: now, plan, plan_expires_at: planExpiresAt }],
     farm_members: [{ role }],
     ...tables,
   };
@@ -35,6 +35,8 @@ async function openApp({ role = "owner", tables = {}, missingTables = [], plan =
       getSession: async () => ({ data: { session: { user: { id: USER, email: "me@x.test", user_metadata: {} } } }, error: null }),
       signOut: async () => ({ error: null }),
     },
+    // checkout: what create-checkout answers ({ data, error }); set per test through the checkout option
+    functions: { invoke: async (name, options) => { calls.push({ op: "invoke", name, body: options?.body }); return checkout(name, options); } },
     rpc: async (name, args) => { calls.push({ op: "rpc", name, args }); return { data: name === "my_pending_invitations" ? [] : null, error: null }; },
     from(table) {
       const query = { filters: {}, mode: "select" };
@@ -77,7 +79,7 @@ async function openApp({ role = "owner", tables = {}, missingTables = [], plan =
   virtualConsole.on("jsdomError", (error) => errors.push(error.message));
   const dom = await JSDOM.fromFile(path.join(root, "app.html"), {
     runScripts: "dangerously", resources: new Loader(), pretendToBeVisual: true, virtualConsole,
-    ...(localhost ? { url: "http://localhost/app.html" } : {}),
+    ...(localhost ? { url: `http://localhost/app.html${search}` } : {}),
     beforeParse(window) {
       for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, value);
       window.supabase = { createClient: () => client };

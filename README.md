@@ -29,7 +29,7 @@ src/
 styles/                    app.css + tailwind.css (base), vercel.css (look and motion layer, loaded last),
                            tailwind.input.css, about.css (landing page)
 supabase/migrations/       001_core.sql, 002_domain_tables.sql, 003_migrate_legacy_records.sql,
-                           004_team_invitations.sql, 005_equipment.sql, 006_farm_backups.sql, 007_farm_plans.sql
+                           004_team_invitations.sql, 005_equipment.sql, 006_farm_backups.sql, 007_farm_plans.sql, 008_billing.sql, 009_performance.sql
 scripts/generate-sql.js    generates 002 and 003 from src/data/db-schema.js
 samples/                   example workspace export (importable JSON)
 tests/                     node:test unit tests
@@ -68,6 +68,11 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor:
 
 7. `007_farm_plans.sql` – `farms.plan` (`free` or `pro`): where a farm's records are kept (see *Plans* below).
    **Read its header before running it: every existing farm becomes `free`.** Hand-written, not generated.
+
+8. `008_billing.sql` – paid periods (`farms.plan_expires_at`), `farm_payments`, and the functions the payment webhook
+   uses (see *Payments* below). Hand-written, not generated.
+
+9. `009_performance.sql` – an index and read policies that keep big farms fast (see *Load test*). Hand-written.
 
 Needs PostgreSQL 15+ (current Supabase projects). Every table has `farm_id`; links between tables use
 composite foreign keys `(farm_id, id)`, so a record can never point into another farm. Owners,
@@ -234,6 +239,99 @@ browser, one copy per farm, and never sent to the database. What each plan inclu
   cloud sync, teams and invitations the limit is applied by the app, so someone using the database API directly could
   still write records. Enforce it in the database (row-level security on the record tables) when payments go live.
 - Records saved in the browser stay there after signing out. On a shared computer, clear the site's data.
+
+## Payments (Paymob)
+
+A farm owner pays for a **paid period** of one month or one year, in Egyptian pounds, on Paymob's page (card or mobile
+wallet). Open **Plan and billing** in the account menu (`#/billing`). Prices are set in two places that must match:
+`supabase/functions/_shared/billing.mjs` (what is charged, in piastres) and `src/config/billing.js` (what is shown);
+`tests/billing.test.js` fails if they differ. Current prices: 199 EGP a month, 1,990 EGP a year. **Change them to your own.**
+
+How it works:
+
+1. The app calls the `create-checkout` Edge Function with the farm id and the period. The function checks that the
+   caller owns the farm, takes the price from its own table (the browser sends no amount), saves a `pending` row in
+   `farm_payments`, creates a Paymob *intention* and returns the checkout link. The app opens it.
+2. The person pays on Paymob and comes back to `app.html?payment=return#/billing`. The app waits (up to about a minute)
+   for the plan to change.
+3. Paymob calls the `paymob-webhook` function. It checks the HMAC signature, that the payment is known, and that the
+   amount and currency are the ones saved; then `apply_farm_payment` marks the payment paid and sets
+   `plan = 'pro'` and `plan_expires_at` (one month or one year after the later of now and the current end date). The
+   database function does nothing the second time it is called for the same payment, so a repeated callback is safe.
+4. The farm syncs to the account while `plan_expires_at` is in the future. After it, the farm is free again: the app
+   continues from the copy of the records that a paid farm also keeps in each browser, and nothing is deleted from
+   the account. When a farm becomes paid, the app loads its records from the account and offers to upload the ones that
+   were only in the browser.
+
+Set up (about 20 minutes):
+
+1. In Paymob (Egypt): note the **secret key** and **public key** (Settings → Developers), create a card integration
+   (and a mobile-wallet one if you want wallets) and note their **integration ids**, and note the **HMAC secret**.
+   Start in **test mode** with test keys and test integration ids.
+2. Run `supabase/migrations/008_billing.sql` (after 001-007).
+3. Set the secrets and deploy the functions with the Supabase CLI:
+   ```
+   supabase secrets set PAYMOB_SECRET_KEY=... PAYMOB_PUBLIC_KEY=... PAYMOB_HMAC_SECRET=... \
+     PAYMOB_INTEGRATION_IDS=1234,5678 APP_URL=https://your-site.example
+   supabase functions deploy create-checkout
+   supabase functions deploy paymob-webhook --no-verify-jwt
+   ```
+   (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.)
+4. In the Paymob dashboard set the *Transaction processed callback* of the integration to
+   `https://<project-ref>.supabase.co/functions/v1/paymob-webhook`. The app also sends this address with every payment.
+5. Pay with a Paymob **test card** from a test farm and check: the payment row becomes `paid`, the farm shows the end
+   date, and the topbar says "Synced to your account". Only then switch to live keys and ids.
+
+What is tested and what is not: the signature check, the callback and checkout handlers, the amount and currency
+checks, the owner-only rule, the SQL functions (on real PostgreSQL) and the app's pages are tested without Paymob.
+**Nothing here has been run against Paymob itself**: the request and callback formats follow Paymob's published
+documentation, so run the test-mode payment in step 5 before taking real money.
+
+Limits: paid periods **do not renew by themselves** (the app warns 14 days before the end); refunds and
+chargebacks are handled by hand in Paymob and, if needed, with an `update` on `farms.plan_expires_at` in the SQL editor
+(the webhook logs a reversal but does not change the plan); receipts come from Paymob; a farm set to `pro` by hand with
+no end date is never charged. Only the owner can pay.
+
+## Load test
+
+The load-test kit (`scripts/load-test/`) builds fake data and measures. One run on PostgreSQL 16 with the real migrations
+`001`-`008`, **7,000 users, 14,000 farms, 30,000 memberships and 4.3 million records (1.3 GB)**, including 30 farms of
+about 60,000 records and one of about 280,000. Everything ran on one shared virtual CPU with 4 GB of memory, so the numbers
+are for comparing before and after, not what Supabase will do. Row security was on, as the app uses it.
+
+| | Before | After (migration `009` and paging) |
+|---|---|---|
+| Load one farm of 25,000 records | 3.3 s | 72 ms |
+| Load one farm of 220,000 records | **210 s** | 2.7 s |
+| Open a farm, 10 to 100 people at once | 20 opens a second | **370 opens a second** |
+| List page with 20,000 records in the browser | tab crashed | 127 ms |
+| Excel export of 220,000 records | failed (call stack overflow) | 4 s, 6.3 MB |
+
+What was wrong, and the fix:
+
+- **Row security ran a function for every row**, and the list of a person's farms read every farm in the database.
+  Read policies now use `farm_id in (select my_farm_ids())`, worked out once per query (`009`). The checks that nothing else
+  changed: for 80 people the rows they see in 6 tables equal what `farm_members` says, 60 people see exactly their farms and
+  members, an outsider sees nothing of another farm, and a viewer or outsider still can not write.
+- **The paging index lacked `id`**, so each page sorted the whole farm. `009` rebuilds the indexes in the order the app reads.
+- **Lists drew every row.** They now show 100 at a time with "Show 100 more" (search, filter and sort start again at the
+  top).
+- **Excel export spread every row into `Math.max`**, which overflows the stack past about 120,000 rows. A sheet over
+  Excel's own limit of 1,048,576 rows is now a clear error.
+
+Other numbers: 2,000 sign-ups (each also creates a farm) take 146 ms; 10,000 records inserted under row security take
+250 ms; the trigger keeps at most 10 cloud backups per farm.
+
+Limits to know:
+
+- **Free plan: about 20,000 records per farm.** Browser storage holds about 5 MB; after that the app says "Changes were
+  not saved" and the person must export and clean up. This is the reason to move a growing farm to the paid plan.
+- **Opening a paid farm still reads every record.** A farm of 220,000 records is 221 requests, which on a real network will
+  take far longer than the 2.7 s measured next to the database. Page or search on the server before going much past the tens
+  of thousands.
+- **Not measured:** Supabase's own limits for your plan (database size, connections, requests), the API layer, network
+  time, the Edge Functions and Paymob under load, and sign-in rate limits. Check them in the Supabase dashboard.
+- The test creates no real Supabase users: it used a stand-in for the `auth` schema.
 
 ## Arabic and right-to-left
 

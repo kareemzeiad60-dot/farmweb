@@ -71,3 +71,10 @@ test("a workbook needs a sheet, and markup characters never break the XML", asyn
   assert.deepEqual(book.sheetNames, ["Odd & <name>"]);
   assert.equal(book.sheets["Odd & <name>"][0][0].value, "abc <d> & \"e\"", "control characters are removed, markup is escaped");
 });
+
+test("a very large sheet builds (spreading its rows used to overflow the call stack) and Excel's row limit is a clear error", async () => {
+  const rows = Array.from({ length: 250000 }, (_, index) => [`Row ${index}`]);
+  const bytes = await buildXlsx([{ name: "Big", rows }]);
+  assert.ok(bytes.length > 1000000, "250,000 rows made a real file");
+  await assert.rejects(() => buildXlsx([{ name: "Too big", rows: new Array(1048577).fill(["x"]) }]), /1048576 rows/);
+});

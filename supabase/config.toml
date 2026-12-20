@@ -1,0 +1,7 @@
+# Only the settings for the payment functions. If you use the Supabase CLI's `supabase init`, merge this in.
+[functions.create-checkout]
+verify_jwt = true
+
+# Paymob calls this one without a sign-in token; the HMAC signature proves the call is Paymob's.
+[functions.paymob-webhook]
+verify_jwt = false
