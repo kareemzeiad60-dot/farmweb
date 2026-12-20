@@ -61,9 +61,14 @@ function getFilterField(resource) {
     || resource.fields.find((field) => field.type === "select");
 }
 
+// A list shows this many rows at a time. Drawing every row froze the browser: 5,000 rows took 3 seconds,
+// 10,000 took 5 and 20,000 crashed the tab (README, "Load test").
+const listPageSize = 100;
+
 function renderList(resource) {
   const state = listState[resource.id] || { query: "", filter: "", sort: "", direction: 1, hiddenColumns: [] };
   const records = filterAndSort(resource, state);
+  const shown = records.slice(0, state.limit || listPageSize);
   const filterField = getFilterField(resource);
   const filterOptions = filterField?.options || [];
   const hiddenColumns = new Set(state.hiddenColumns || []);
@@ -111,7 +116,7 @@ function renderList(resource) {
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr>${resource.columns.map(([key, label]) => `<th scope="col" data-column-key="${escapeHtml(key)}" aria-sort="${state.sort === key ? state.direction === 1 ? "ascending" : "descending" : "none"}" ${hiddenColumns.has(key) ? "hidden" : ""}><button class="sort-button" type="button" data-sort="${escapeHtml(key)}" data-resource="${resource.id}">${escapeHtml(label)}<span class="sort-chevron" aria-hidden="true">${state.sort === key && state.direction === 1 ? "⌃" : "⌄"}</span></button></th>`).join("")}<th scope="col" class="actions-heading">Actions</th></tr></thead>
-            <tbody>${records.map((record) => `<tr>
+            <tbody>${shown.map((record) => `<tr>
               ${resource.columns.map(([key]) => `<td data-column-key="${escapeHtml(key)}" ${hiddenColumns.has(key) ? "hidden" : ""}>${renderCell(resource, key, record[key], record)}</td>`).join("")}
               <td class="row-actions">${canEditRecords() ? `
                 ${resource.id === "equipment" ? `<a class="row-action" href="#/equipment-services/new/${encodeURIComponent(record.id)}">Log service</a>` : ""}
@@ -121,6 +126,8 @@ function renderList(resource) {
             </tr>`).join("")}</tbody>
           </table>
         </div>
+        ${records.length > shown.length ? `<div class="list-more"><span>Showing ${shown.length} of ${records.length}</span>
+          <button class="button button-quiet" type="button" data-action="show-more-records" data-resource="${resource.id}">Show ${Math.min(listPageSize, records.length - shown.length)} more</button></div>` : ""}
       ` : `
         <div class="table-empty-state" role="status">
           <span class="empty-x-icon" aria-hidden="true">×</span>

@@ -46,7 +46,7 @@ document.addEventListener("click", (event) => {
     if (!resourceId) return;
     const state = listState[resourceId] || { query: "", filter: "", sort: "", direction: 1, hiddenColumns: [] };
     const nextGroup = statusCard.dataset.statusGroup === "all" ? "" : statusCard.dataset.statusGroup;
-    listState[resourceId] = { ...state, statusGroup: state.statusGroup === nextGroup ? "" : nextGroup };
+    listState[resourceId] = { ...state, statusGroup: state.statusGroup === nextGroup ? "" : nextGroup, limit: 0 };
     render();
     return;
   }
@@ -88,6 +88,12 @@ document.addEventListener("click", (event) => {
       showToast(error.message || "That action could not be completed.");
       if (getRoute().page === "team") render();
     });
+    return;
+  }
+  if (action.dataset.action === "show-more-records") {
+    const state = listState[action.dataset.resource] || { query: "", filter: "", sort: "", direction: 1, hiddenColumns: [] };
+    listState[action.dataset.resource] = { ...state, limit: (state.limit || listPageSize) + listPageSize };
+    render();
     return;
   }
   if (action.dataset.action === "pay-plan") {
@@ -182,7 +188,7 @@ document.addEventListener("input", (event) => {
   if (event.target.id !== "record-search") return;
   const resourceId = getRoute().resource;
   if (!resourceId) return;
-  listState[resourceId] = { ...(listState[resourceId] || {}), query: event.target.value };
+  listState[resourceId] = { ...(listState[resourceId] || {}), query: event.target.value, limit: 0 };
   const resource = resourceById.get(resourceId);
   const panel = document.querySelector(".resource-panel");
   const focusPosition = event.target.selectionStart;
@@ -217,7 +223,7 @@ document.addEventListener("change", (event) => {
   if (event.target.id !== "record-filter") return;
   const resourceId = getRoute().resource;
   if (!resourceId) return;
-  listState[resourceId] = { ...(listState[resourceId] || {}), filter: event.target.value };
+  listState[resourceId] = { ...(listState[resourceId] || {}), filter: event.target.value, limit: 0 };
   render();
 });
 
@@ -226,7 +232,7 @@ document.addEventListener("click", (event) => {
   if (!sortButton) return;
   const { resource: resourceId, sort } = sortButton.dataset;
   const previous = listState[resourceId] || {};
-  listState[resourceId] = { ...previous, sort, direction: previous.sort === sort ? -previous.direction : 1 };
+  listState[resourceId] = { ...previous, sort, direction: previous.sort === sort ? -previous.direction : 1, limit: 0 };
   render();
 });
 

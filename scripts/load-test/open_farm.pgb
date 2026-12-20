@@ -1,0 +1,12 @@
+\set n random(1, 5000)
+select set_config('request.jwt.claim.sub', id::text, false) as uid_text, id as uid from bench_users where n = :n \gset
+select id as fid from public.farms where created_by = ':uid' limit 1 \gset
+set role authenticated;
+select set_config('request.jwt.claim.role', 'authenticated', false);
+select count(*) from public.farms;
+select count(*) from (select * from public.crops where farm_id = ':fid' order by created_at desc, id limit 1000) s;
+select count(*) from (select * from public.tasks where farm_id = ':fid' order by created_at desc, id limit 1000) s;
+select count(*) from (select * from public.financial_records where farm_id = ':fid' order by created_at desc, id limit 1000) s;
+select count(*) from (select * from public.animals where farm_id = ':fid' order by created_at desc, id limit 1000) s;
+select count(*) from (select * from public.equipment where farm_id = ':fid' order by created_at desc, id limit 1000) s;
+reset role;

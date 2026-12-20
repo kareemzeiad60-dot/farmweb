@@ -107,3 +107,8 @@ Object.assign(window.FIELDWISE_AR.texts, {
   });
   patterns.push([/^\((\d+) days? left\)\.$/, (m) => `(متبقي ${days(m[1])}).`]);
 })();
+
+// ---- Lists show 100 rows at a time ----
+Object.assign(window.FIELDWISE_AR.texts, {
+  "Showing {} of {}": "عرض {1} من {2}", "Show {} more": "عرض {1} أخرى",
+});
