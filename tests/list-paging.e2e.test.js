@@ -52,6 +52,25 @@ test("sorting a list uses its defaults and never crashes on missing list state",
   } finally { app.close(); }
 });
 
+test("tasks show an overdue count and filter past-due open tasks", { timeout: 60000 }, async () => {
+  const taskSeed = [
+    { id: "task-overdue", title: "Overdue inspection", status: "In progress", priority: "High", dueDate: "2026-12-01" },
+    { id: "task-current", title: "Future inspection", status: "Not started", priority: "Normal", dueDate: "2099-12-01" },
+    { id: "task-complete", title: "Completed inspection", status: "Complete", priority: "Normal", dueDate: "2026-12-01" },
+  ];
+  const app = await openLocal({ seed: { tasks: taskSeed }, hash: "#/tasks" });
+  try {
+    const overdueCard = app.document.querySelector('[data-status-group="overdue"]');
+    assert.ok(overdueCard, "the tasks page has an overdue status card");
+    assert.match(overdueCard.textContent, /1/);
+    overdueCard.click();
+    await app.sleep(200);
+    assert.equal(rows(app), 1);
+    assert.match(app.text(), /Overdue inspection/);
+    assert.doesNotMatch(app.text(), /Future inspection|Completed inspection/);
+  } finally { app.close(); }
+});
+
 test("tasks show a completion action in the list", { timeout: 60000 }, async () => {
   const task = { id: "task-1", title: "Inspect the barn", status: "In progress", priority: "High", dueDate: "2026-12-30" };
   const app = await openLocal({ seed: { tasks: [task] }, hash: "#/tasks" });

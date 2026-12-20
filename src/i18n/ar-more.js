@@ -4,6 +4,7 @@ Object.assign(window.FIELDWISE_AR.texts, {
   "Add a field": "إضافة حقل", "Register livestock": "تسجيل ثروة حيوانية", "Log a transaction": "تسجيل معاملة", "Record income or spending": "سجّل إيرادًا أو مصروفًا",
   "Inspect a hive": "فحص خلية", "Save a colony check-up": "احفظ فحص طائفة", "Plan leave": "تخطيط إجازة", "Manage team availability": "إدارة توفر الفريق",
   "＋ New task": "＋ مهمة جديدة", "GET STARTED": "ابدأ من هنا", "No Records Found": "لا توجد سجلات",
+  "Overdue": "متأخرة", "Past the due date": "تجاوزت تاريخ الاستحقاق",
   "Your records are saved in this browser only.": "سجلاتك محفوظة في هذا المتصفح فقط.",
   "A file keeps your farm safe if the browser's data is cleared or you change computers.": "الملف يحفظ مزرعتك إذا مُسحت بيانات المتصفح أو غيّرت الجهاز.",
   "/ NEW": "/ جديد", "/ EDIT": "/ تعديل", "hours": "ساعات", "hours/week": "ساعات/أسبوع",
