@@ -287,6 +287,7 @@ window.FIELDWISE_AR = (() => {
 
     // ---- Tasks ----
     "Task marked complete.": "تم تحديد المهمة كمكتملة.",
+    "Crop marked harvested.": "تم تحديد المحصول كمحصود.",
     "That task is no longer available.": "هذه المهمة لم تعد متاحة.",
     "Mark complete": "تحديد كمكتملة",
     "Due": "الاستحقاق",

@@ -2,15 +2,19 @@
 
 function renderReminderItem(item) {
   const when = item.date ? `<small>${escapeHtml(formatDate(item.date))}</small>` : "";
-  const completeTask = item.kind === "task" && canEditRecords()
-    ? `<button class="reminder-complete" type="button" data-action="complete-task" data-id="${escapeHtml(item.recordId)}">Mark complete</button>`
+  const canComplete = (item.kind === "task" || item.kind === "harvest") && canEditRecords();
+  const complete = canComplete
+    ? `<button class="reminder-complete" type="button" data-action="${item.kind === "task" ? "complete-task" : "complete-harvest"}" data-id="${escapeHtml(item.recordId)}">Mark complete</button>`
+    : "";
+  const remove = canEditRecords()
+    ? `<button class="reminder-delete" type="button" data-action="delete-reminder" data-resource="${escapeHtml(item.resourceId)}" data-id="${escapeHtml(item.recordId)}">Delete</button>`
     : "";
   return `<li class="reminder-item reminder-${item.level}">
     <span class="reminder-dot" aria-hidden="true"></span>
     <a class="reminder-main" href="${reminderLink(item)}"><strong translate="no">${escapeHtml(item.name)}</strong>
       <span><span>${reminderKindLabels[item.kind]}</span> · <span>${reminderWhenText(item)}</span></span></a>
     ${when}
-    ${completeTask}
+    <span class="reminder-actions">${complete}${remove}</span>
   </li>`;
 }
 

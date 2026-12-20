@@ -81,6 +81,8 @@ document.addEventListener("click", (event) => {
     "leave-farm": () => leaveFarm(),
     "reload-team": () => refreshTeam(),
     "complete-task": () => completeTask(action.dataset.id),
+    "complete-harvest": () => completeHarvest(action.dataset.id),
+    "delete-reminder": () => deleteRecord(action.dataset.resource, action.dataset.id),
   };
   if (teamActions[action.dataset.action]) {
     teamActions[action.dataset.action]().catch((error) => {

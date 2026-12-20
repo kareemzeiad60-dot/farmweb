@@ -82,6 +82,22 @@ test("a task reminder can be marked complete and disappears from reminders", { t
   } finally { app.close(); }
 });
 
+test("dashboard and reminder rows expose complete and delete actions", { timeout: 60000 }, async () => {
+  const app = await openLocal({ seed });
+  try {
+    assert.ok(app.document.querySelector(".reminders-card"), "dashboard has the reminder card");
+    const taskButton = [...app.document.querySelectorAll("[data-action='complete-task']")]
+      .find((item) => item.dataset.id === "t1");
+    assert.ok(taskButton, "task reminder has a completion button");
+
+    await app.go("#/reminders");
+    const harvestComplete = app.document.querySelector("[data-action='complete-harvest'][data-id='c1']");
+    const harvestDelete = app.document.querySelector("[data-action='delete-reminder'][data-resource='crops'][data-id='c1']");
+    assert.ok(harvestComplete, "harvest reminder has a mark-complete button");
+    assert.ok(harvestDelete, "harvest reminder has a delete button");
+  } finally { app.close(); }
+});
+
 test("a browser notification is shown once a day when it is switched on", { timeout: 60000 }, async () => {
   const shown = [];
   function FakeNotification(title, options) { shown.push({ title, options }); }
