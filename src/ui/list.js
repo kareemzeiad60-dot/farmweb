@@ -1,8 +1,6 @@
 // Resource list page.
 
 function classifyRecordState(record, resourceId) {
-  if (resourceId === "tasks" && record.status !== "Complete" && record.dueDate
-    && String(record.dueDate).slice(0, 10) < localIsoDate()) return "overdue";
   if (record.active === false) return "inactive";
   const rawStatus = record.status ?? record.health ?? record.active;
   if (rawStatus == null || rawStatus === "") return "active";
@@ -17,7 +15,7 @@ function getResourceStatusCounts(records, resourceId) {
   return records.reduce((counts, record) => {
     counts[classifyRecordState(record, resourceId)] += 1;
     return counts;
-  }, { active: 0, attention: 0, overdue: 0, inactive: 0 });
+  }, { active: 0, attention: 0, inactive: 0 });
 }
 
 function renderListStats(resource, state) {
@@ -29,17 +27,13 @@ function renderListStats(resource, state) {
     ["attention", "Needs attention", counts.attention, "Follow-up recommended", "attention"],
     ["inactive", "Inactive", counts.inactive, "Inactive or archived", "inactive"],
   ];
-  if (resource.id === "tasks") {
-    stats.splice(2, 0, ["overdue", "Overdue", counts.overdue, "Past the due date", "overdue"]);
-  }
   const icons = {
     total: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h4"/>',
     active: '<path d="m5 12 4 4L19 6"/>',
     attention: '<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/>',
-    overdue: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     inactive: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
   };
-  return `<section class="record-stats-grid${resource.id === "tasks" ? " has-overdue" : ""}" aria-label="${escapeHtml(resource.nav)} status summary">
+  return `<section class="record-stats-grid" aria-label="${escapeHtml(resource.nav)} status summary">
     ${stats.map(([group, label, value, description, icon]) => {
       const selected = group === "all" ? !state.statusGroup : state.statusGroup === group;
       return `
