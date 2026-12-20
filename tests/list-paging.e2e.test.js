@@ -35,6 +35,23 @@ test("a long list shows 100 rows at a time, and searching or sorting starts agai
   } finally { app.close(); }
 });
 
+test("sorting a list uses its defaults and never crashes on missing list state", { timeout: 60000 }, async () => {
+  const numbered = Array.from({ length: 12 }, (_, index) => ({
+    id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+    title: `Task number ${String(index + 1).padStart(2, "0")}`,
+    status: "Not started",
+    priority: "Normal",
+  }));
+  const app = await openLocal({ seed: { tasks: numbered.reverse() }, hash: "#/tasks" });
+  try {
+    const names = [...app.document.querySelectorAll("tbody tr td:first-child")].map((cell) => cell.textContent.trim());
+    assert.deepEqual(names, Array.from({ length: 12 }, (_, index) => `Task number ${String(index + 1).padStart(2, "0")}`));
+    app.document.querySelector('[data-sort="title"]').click();
+    await app.sleep(200);
+    assert.equal(app.errors.length, 0, app.errors.join("\n"));
+  } finally { app.close(); }
+});
+
 test("a short list has no \"show more\" and the Arabic wording works", { timeout: 60000 }, async () => {
   const short = await openLocal({ seed: { tasks: tasks.slice(0, 30) }, hash: "#/tasks" });
   try {

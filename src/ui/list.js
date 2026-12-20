@@ -66,7 +66,18 @@ function getFilterField(resource) {
 const listPageSize = 100;
 
 function renderList(resource) {
-  const state = listState[resource.id] || { query: "", filter: "", sort: "", direction: 1, hiddenColumns: [] };
+  const state = listState[resource.id] || {
+    query: "",
+    filter: "",
+    statusGroup: "",
+    sort: resource.columns[0]?.[0] || "",
+    direction: 1,
+    hiddenColumns: [],
+  };
+  if (!Object.prototype.hasOwnProperty.call(state, "query")) state.query = "";
+  if (!Object.prototype.hasOwnProperty.call(state, "filter")) state.filter = "";
+  if (!Object.prototype.hasOwnProperty.call(state, "statusGroup")) state.statusGroup = "";
+  listState[resource.id] = state;
   const records = filterAndSort(resource, state);
   const shown = records.slice(0, state.limit || listPageSize);
   const filterField = getFilterField(resource);
@@ -176,7 +187,7 @@ function formatDate(value) {
 }
 
 function filterAndSort(resource, state) {
-  const query = state.query.trim().toLowerCase();
+  const query = String(state?.query || "").trim().toLowerCase();
   const filtered = store[resource.id].filter((record) => {
     const matchesText = !query || Object.values(record).some((value) => String(value ?? "").toLowerCase().includes(query));
     const filterField = getFilterField(resource);
