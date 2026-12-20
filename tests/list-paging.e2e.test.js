@@ -52,6 +52,19 @@ test("sorting a list uses its defaults and never crashes on missing list state",
   } finally { app.close(); }
 });
 
+test("tasks show a completion action in the list", { timeout: 60000 }, async () => {
+  const task = { id: "task-1", title: "Inspect the barn", status: "In progress", priority: "High", dueDate: "2026-12-30" };
+  const app = await openLocal({ seed: { tasks: [task] }, hash: "#/tasks" });
+  try {
+    const button = app.document.querySelector('[data-action="complete-task"][data-id="task-1"]');
+    assert.ok(button, "the task row has a completion button");
+    button.click();
+    await app.sleep(300);
+    assert.match(app.text(), /Complete/);
+    assert.equal(app.document.querySelector('[data-action="complete-task"][data-id="task-1"]'), null);
+  } finally { app.close(); }
+});
+
 test("a short list has no \"show more\" and the Arabic wording works", { timeout: 60000 }, async () => {
   const short = await openLocal({ seed: { tasks: tasks.slice(0, 30) }, hash: "#/tasks" });
   try {

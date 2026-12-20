@@ -68,6 +68,20 @@ test("the bell shows the count, the page groups the reminders and the look-ahead
   } finally { app.close(); }
 });
 
+test("a task reminder can be marked complete and disappears from reminders", { timeout: 60000 }, async () => {
+  const app = await openLocal({ seed });
+  try {
+    await app.go("#/reminders");
+    const button = [...app.document.querySelectorAll("[data-action='complete-task']")]
+      .find((item) => item.dataset.id === "t1");
+    assert.ok(button, "the overdue task reminder has a completion button");
+    button.click();
+    await app.sleep(300);
+    assert.doesNotMatch(app.text(), /Fix the gate/);
+    assert.equal(app.document.querySelector("[data-action='complete-task'][data-id='t1']"), null);
+  } finally { app.close(); }
+});
+
 test("a browser notification is shown once a day when it is switched on", { timeout: 60000 }, async () => {
   const shown = [];
   function FakeNotification(title, options) { shown.push({ title, options }); }

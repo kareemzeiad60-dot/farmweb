@@ -131,6 +131,7 @@ function renderList(resource) {
               ${resource.columns.map(([key]) => `<td data-column-key="${escapeHtml(key)}" ${hiddenColumns.has(key) ? "hidden" : ""}>${renderCell(resource, key, record[key], record)}</td>`).join("")}
               <td class="row-actions">${canEditRecords() ? `
                 ${resource.id === "equipment" ? `<a class="row-action" href="#/equipment-services/new/${encodeURIComponent(record.id)}">Log service</a>` : ""}
+                  ${resource.id === "tasks" && record.status !== "Complete" ? `<button class="row-action" type="button" data-action="complete-task" data-id="${escapeHtml(record.id)}">Mark complete</button>` : ""}
                 <a class="row-action" href="#/${resource.id}/edit/${encodeURIComponent(record.id)}">Edit</a>
                 <button class="row-action danger-action" type="button" data-action="delete" data-resource="${resource.id}" data-id="${escapeHtml(record.id)}">Delete</button>` : ""}
               </td>
