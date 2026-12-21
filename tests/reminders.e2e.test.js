@@ -82,13 +82,12 @@ test("a task reminder can be marked complete and disappears from reminders", { t
   } finally { app.close(); }
 });
 
-test("dashboard and reminder rows expose complete and delete actions", { timeout: 60000 }, async () => {
+test("the dashboard has no reminders card; the reminders page has complete and delete actions", { timeout: 60000 }, async () => {
   const app = await openLocal({ seed });
   try {
-    assert.ok(app.document.querySelector(".reminders-card"), "dashboard has the reminder card");
-    const taskButton = [...app.document.querySelectorAll("[data-action='complete-task']")]
-      .find((item) => item.dataset.id === "t1");
-    assert.ok(taskButton, "task reminder has a completion button");
+    assert.equal(app.document.querySelector(".reminders-card"), null, "the dashboard has no reminders card");
+    assert.equal(app.document.querySelector("[data-action='complete-task']"), null, "and no reminder buttons");
+    assert.ok(app.document.querySelector("#reminders-badge").textContent, "the bell still counts them");
 
     await app.go("#/reminders");
     const harvestComplete = app.document.querySelector("[data-action='complete-harvest'][data-id='c1']");

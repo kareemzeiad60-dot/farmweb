@@ -1,14 +1,14 @@
-// Reminders page and the short list on the dashboard.
+// Reminders page. (The bell in the top bar shows the count; the dashboard has no reminders card.)
 
 function renderReminderItem(item) {
   const when = item.date ? `<small>${escapeHtml(formatDate(item.date))}</small>` : "";
   const canComplete = (item.kind === "task" || item.kind === "harvest") && canEditRecords();
   const complete = canComplete
-    ? `<button class="reminder-complete" type="button" data-action="${item.kind === "task" ? "complete-task" : "complete-harvest"}" data-id="${escapeHtml(item.recordId)}">Mark complete</button>`
+    ? `<button class="reminder-complete" type="button" data-action="${item.kind === "task" ? "complete-task" : "complete-harvest"}" data-id="${escapeHtml(item.recordId)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg><span>Mark complete</span></button>`
     : "";
   // the plan reminder is not a record (it opens Plan and billing), so there is nothing to delete
   const remove = canEditRecords() && item.kind !== "plan"
-    ? `<button class="reminder-delete" type="button" data-action="delete-reminder" data-resource="${escapeHtml(item.resourceId)}" data-id="${escapeHtml(item.recordId)}">Delete</button>`
+    ? `<button class="reminder-delete" type="button" data-action="delete-reminder" data-resource="${escapeHtml(item.resourceId)}" data-id="${escapeHtml(item.recordId)}" aria-label="Delete" title="Delete"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5M7 7v4M9 7v4" /></svg></button>`
     : "";
   return `<li class="reminder-item reminder-${item.level}">
     <span class="reminder-dot" aria-hidden="true"></span>
@@ -21,15 +21,6 @@ function renderReminderItem(item) {
 
 function renderReminderGroup(title, items) {
   return items.length ? `<section class="reminder-group"><h3>${title}</h3><ul class="reminder-list">${items.map(renderReminderItem).join("")}</ul></section>` : "";
-}
-
-// A few upcoming items for the dashboard; empty when there is nothing to do.
-function renderDashboardReminders() {
-  const items = collectReminders().slice(0, 5);
-  if (!items.length) return "";
-  return `<section class="panel-card reminders-card" aria-label="Reminders">
-    <div class="card-heading"><div><p class="eyebrow">REMINDERS</p><h2>Needs your attention</h2></div><a class="button button-quiet" href="#/reminders">See all</a></div>
-    <ul class="reminder-list">${items.map(renderReminderItem).join("")}</ul></section>`;
 }
 
 function renderRemindersPage() {
