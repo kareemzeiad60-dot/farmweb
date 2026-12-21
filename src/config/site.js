@@ -6,7 +6,7 @@ window.FIELDWISE_SITE = {
   // Visitors who are already signed in see a "Dashboard" button. Set to true to send them straight
   // to the app instead of showing this page.
   autoOpenAppWhenSignedIn: false,
-  lastUpdated: "2026-11-28", // update when you change the policies (YYYY-MM-DD)
+  lastUpdated: "2026-12-21", // update when you change the policies (YYYY-MM-DD)
   // Fieldwise does not take payments yet. Edit these cards when you decide on paid plans.
   plans: [
     {

@@ -101,14 +101,6 @@ test("equipment: deleting a machine also removes its service log", { timeout: 12
   app.close();
 });
 
-test("equipment: dashboard shows the equipment card with attention count", { timeout: 120000 }, async () => {
-  const app = await openApp({ tables: sampleTables() });
-  await app.go("#/");
-  assert.match(app.text(), /Equipment/);
-  assert.match(app.text(), /1 need attention/);
-  app.close();
-});
-
 test("equipment: viewers can look but not change", { timeout: 120000 }, async () => {
   const app = await openApp({ role: "viewer", tables: sampleTables() });
   await app.go("#/equipment");

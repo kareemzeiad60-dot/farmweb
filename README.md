@@ -20,7 +20,7 @@ src/
   services/                records-db.js (record <-> table row mapping), xlsx.js (Excel writer), store.js,
                            auto-backup.js (automatic per-farm backups: browser and cloud),
                            reminders.js (overdue and upcoming items),
-                           auth.js, farms.js, team.js, weather.js, holidays.js, location.js, supabase.js
+                           auth.js, farms.js, team.js, holidays.js, location.js, supabase.js
   ui/                      navigation, dashboard, list, form, help, farm-profile, team, my-tasks,
                            equipment (warranty / service logic), render, chrome
   actions/                 records.js (save / delete / import / JSON backup), excel.js, team.js, tasks.js
@@ -156,7 +156,7 @@ on PostgreSQL (migrations 001-004, RLS and the team functions) but those checks 
 The account menu (top right) has:
 
 - **Export to Excel** – everything the farm has in Fieldwise, as one `.xlsx` workbook:
-  - **Summary** (sections and record counts) and **Farm details**: name, size, address, location, weather region,
+  - **Summary** (sections and record counts) and **Farm details**: name, size, address,
     country, currency, organic, working hours per day and week, active and hidden modules, plan, where the records
     are kept, who exported it and when.
   - One sheet per section that has records, with **every field**. Relations show names instead of ids (a crop's
@@ -223,7 +223,7 @@ backup file.
 | Browser backups, backup files, reminders, Arabic | yes | yes |
 
 The plan belongs to the farm (`farms.plan`, migration `007`). A signed-in person on a free farm still has an account
-(sign-in, farm name, farm profile and weather settings stay there), but the **records** of the farm are saved in the
+(sign-in, farm name, and farm profile stay there), but the **records** of the farm are saved in the
 browser, one copy per farm, and never sent to the database. What each plan includes is in `src/config/plans.js`.
 
 - **Existing farms.** Running `007` makes every existing farm `free`. The first time such a farm is opened in a
@@ -390,7 +390,7 @@ Before sharing the site, open `src/config/site.js` and set `operatorName` and `c
 subscriptions: Fieldwise does not process payments, so the page says nothing is charged yet.
 
 The policy texts are written from what the app actually does (accounts and records in Supabase;
-Open-Meteo for weather and place search; Nager.Date for holidays; jsDelivr for the client library;
+Nager.Date for holidays; jsDelivr for the client library;
 no analytics or advertising). A test fails if the app starts contacting a new outside host that the
 privacy policy does not mention. They are a starting template, not legal advice: have them reviewed
 for your country and business before relying on them.

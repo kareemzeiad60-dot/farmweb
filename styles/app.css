@@ -930,3 +930,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 .reminder-delete { width: 32px; padding: 0; border: 1px solid var(--border); background: transparent; color: var(--muted); }
 .reminder-delete:hover { border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
 .reminder-complete:focus-visible, .reminder-delete:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+/* The backup reminder is the first card on the dashboard: give it room and drop the form's divider line */
+.panel-card.backup-reminder { padding: 18px 20px; }
+.backup-reminder .eyebrow { margin-top: 0; }
+.backup-reminder .form-actions { margin: 0; padding: 0; border: 0; }

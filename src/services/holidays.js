@@ -31,8 +31,7 @@ async function syncOfficialHolidays() {
       if (!Array.isArray(holidays)) throw new Error("Holiday service returned an invalid response.");
       return holidays.filter((holiday) => (holiday.types || []).includes("Public")
         && (!holiday.counties || holiday.counties.length === 0
-          || !requestedRegion.regionCode
-          || holiday.counties.includes(requestedRegion.regionCode)))
+          || (requestedRegion.regionCode && holiday.counties.includes(requestedRegion.regionCode))))
         .map((holiday) => publicHolidayRecord(holiday, requestedRegion));
     }));
     if (farmRegion.code !== requestedRegion.code || currentFarmId !== requestedFarmId) return;

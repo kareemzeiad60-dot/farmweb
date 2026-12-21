@@ -113,27 +113,9 @@ function applyAuthSession(session) {
         await loadFarmProfileSettings(userId);
       } catch (error) {
         farmProfileStatus = "error";
-        weatherState = { status: "error", data: null, error: error.message || "Could not load the farm profile." };
         console.error("Could not load the farm profile from Supabase.", error);
-        if (currentUser?.id === userId && error.code === "42703") {
-          farmProfile = normalizeFarmProfile({
-            ...farmProfile,
-            location: defaultWeatherLocation,
-            country: "Egypt",
-          });
-          showToast("Supabase needs the latest setup script. Using Ashmoun as the weather location for now.");
-          if (currentUser?.id === userId) {
-            render();
-            try {
-              await refreshWeatherFromFarmProfile(userId);
-            } catch (weatherError) {
-              reportFarmWeatherLocationError(weatherError);
-            }
-          }
-        } else {
-          showToast(`Could not load farm profile: ${error.message || "Cloud service request failed."}`);
-          if (currentUser?.id === userId) render();
-        }
+        showToast(`Could not load farm profile: ${error.message || "Cloud service request failed."}`);
+        if (currentUser?.id === userId) render();
       }
     }, 0);
   }

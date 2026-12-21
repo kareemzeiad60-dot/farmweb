@@ -51,7 +51,7 @@ function renderHolidayRegionNote() {
     : holidaySyncState.status === "error"
       ? "The public holiday feed could not be refreshed. Existing and manually added dates remain available."
       : `${farmRegion.countryName}'s feed lists public holidays for the selected country. Add local notices manually when they apply only to your area.`;
-  return `<aside class="holiday-region-note"><div><strong>${escapeHtml(farmRegion.countryName)} public holidays · ${escapeHtml(farmRegion.name)}</strong><p>${message} Dates are supplied by <a href="https://date.nager.at/" target="_blank" rel="noopener noreferrer">Nager.Date</a>; confirm annual announcements with the relevant authorities.</p></div><span>${holidaySyncState.status === "ready" ? "Synced" : holidaySyncState.status === "loading" ? "Updating" : holidaySyncState.status === "error" ? "Offline" : "Ready"}</span></aside>`;
+  return `<aside class="holiday-region-note"><div><strong>${escapeHtml(farmRegion.countryName)} public holidays</strong><p>${message} Dates are supplied by <a href="https://date.nager.at/" target="_blank" rel="noopener noreferrer">Nager.Date</a>; confirm annual announcements with the relevant authorities.</p></div><span>${holidaySyncState.status === "ready" ? "Synced" : holidaySyncState.status === "loading" ? "Updating" : holidaySyncState.status === "error" ? "Offline" : "Ready"}</span></aside>`;
 }
 
 function getFilterField(resource) {

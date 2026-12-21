@@ -10,16 +10,5 @@ const farmRegions = [
   { code: "EG-SHR", name: "الشرقية — الزقازيق", latitude: 30.5877, longitude: 31.5020 },
   { code: "EG-DT", name: "دمياط", latitude: 31.4175, longitude: 31.8144 },
 ];
-const farmRegionAliases = [
-  { code: "EG-GH", names: ["Gharbia", "Gharbeya", "Tanta", "الغربية", "طنطا"] },
-  { code: "EG-DK", names: ["Dakahlia", "Daqahlia", "Mansoura", "الدقهلية", "المنصورة"] },
-  { code: "EG-BH", names: ["Beheira", "Behira", "Damanhur", "البحيرة", "دمنهور"] },
-  { code: "EG-KFS", names: ["Kafr El Sheikh", "Kafr El-Sheikh", "كفر الشيخ"] },
-  { code: "EG-MNF", names: ["Monufia", "Menoufia", "Ashmoun", "Shebin El Kom", "Shibin El Kom", "المنوفية", "أشمون", "اشمون", "شبين الكوم"] },
-  { code: "EG-KB", names: ["Qalyubia", "Benha", "القليوبية", "بنها"] },
-  { code: "EG-SHR", names: ["Sharqia", "Zagazig", "الشرقية", "الزقازيق"] },
-  { code: "EG-DT", names: ["Damietta", "دمياط"] },
-];
 const defaultFarmRegion = farmRegions[0];
-const defaultWeatherLocation = "Ashmoun, Menofia, EG";
 const regionSettingsKey = "fieldwise-region-v1";

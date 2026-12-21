@@ -45,9 +45,9 @@ async function loadFarmProfileSettings(userId) {
   updateAccountUi();
   render();
   try {
-    await refreshWeatherFromFarmProfile(userId);
+    await syncRegionFromProfile(userId);
   } catch (error) {
-    reportFarmWeatherLocationError(error);
+    reportRegionError(error);
   }
 }
 
@@ -188,7 +188,7 @@ async function loadFarmRecords(farm, userId = currentUser?.id) {
   updateAccountUi();
   render();
   if (farmProfileStatus === "ready") {
-    void refreshWeatherFromFarmProfile(userId).catch(reportFarmWeatherLocationError);
+    void syncRegionFromProfile(userId).catch(reportRegionError);
   }
 }
 

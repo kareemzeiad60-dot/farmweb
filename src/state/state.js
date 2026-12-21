@@ -35,7 +35,6 @@ let farms = [];
 let farmProfile = createDefaultFarmProfile();
 let farmProfileStatus = "idle";
 let farmRegion = loadLocalFarmRegion();
-let weatherState = { status: "loading", data: null, error: "" };
 let holidaySyncState = { status: "idle", error: "" };
 let currentRole = null; // role of the signed-in user in the current farm (cloud mode only)
 let pendingInvitations = []; // farm invitations waiting for the signed-in user

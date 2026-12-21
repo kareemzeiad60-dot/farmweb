@@ -55,10 +55,6 @@ function equipmentAttentionState(record) {
   return key === "overdue" || key === "soon" ? "attention" : null;
 }
 
-function equipmentAttentionCount() {
-  return store.equipment.filter((record) => classifyRecordState(record, "equipment") === "attention").length;
-}
-
 function pluralDays(days) {
   return `${days} ${days === 1 ? "day" : "days"}`;
 }

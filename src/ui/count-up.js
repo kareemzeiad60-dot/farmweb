@@ -10,7 +10,7 @@ function countUpSupported() {
 
 function animateCounts(container) {
   if (!countUpSupported()) return;
-  container.querySelectorAll(".stat-card-dashboard .stat-value, .record-stat-copy strong").forEach((element, index) => {
+  container.querySelectorAll(".record-stat-copy strong").forEach((element, index) => {
     const text = element.textContent.trim();
     if (!/^\d{1,9}$/.test(text)) return; // skip money, dates and anything formatted
     element.style.setProperty("--vc-to", text);

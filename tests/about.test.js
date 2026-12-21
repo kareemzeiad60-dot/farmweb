@@ -98,7 +98,7 @@ test("privacy policy names every outside service the app really contacts", () =>
     .filter((file) => file.endsWith(".js")).map((file) => fs.readFileSync(path.join(root, "src", file), "utf8")).join("\n")
     + fs.readFileSync(path.join(root, "app.html"), "utf8");
   const hosts = {
-    "supabase.co": "Supabase", "open-meteo.com": "Open-Meteo", "date.nager.at": "Nager.Date", "cdn.jsdelivr.net": "jsDelivr",
+    "supabase.co": "Supabase", "date.nager.at": "Nager.Date", "cdn.jsdelivr.net": "jsDelivr",
   };
   for (const [host, name] of Object.entries(hosts)) {
     assert.ok(sources.includes(host), `${host} is used by the app`);
