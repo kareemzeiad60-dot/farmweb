@@ -6,7 +6,8 @@ function renderReminderItem(item) {
   const complete = canComplete
     ? `<button class="reminder-complete" type="button" data-action="${item.kind === "task" ? "complete-task" : "complete-harvest"}" data-id="${escapeHtml(item.recordId)}">Mark complete</button>`
     : "";
-  const remove = canEditRecords()
+  // the plan reminder is not a record (it opens Plan and billing), so there is nothing to delete
+  const remove = canEditRecords() && item.kind !== "plan"
     ? `<button class="reminder-delete" type="button" data-action="delete-reminder" data-resource="${escapeHtml(item.resourceId)}" data-id="${escapeHtml(item.recordId)}">Delete</button>`
     : "";
   return `<li class="reminder-item reminder-${item.level}">

@@ -921,3 +921,8 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 
 /* "Showing 100 of 5,000" under a list */
 .list-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+
+/* Reminder rows: wrap instead of squeezing the name, and put the buttons on their own line on a phone */
+.reminder-item { flex-wrap: wrap; }
+.reminder-main { flex: 1 1 150px; }
+@media (max-width: 520px) { .reminder-actions { flex: 1 1 100%; justify-content: flex-end; } }

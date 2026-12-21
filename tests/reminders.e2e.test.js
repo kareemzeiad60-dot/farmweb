@@ -120,3 +120,21 @@ test("an empty farm says it is all caught up and the bell stays hidden", { timeo
     assert.match(app.text(), /all caught up/);
   } finally { app.close(); }
 });
+
+test("the plan reminder has no delete button, because it is not a record", { timeout: 60000 }, async () => {
+  const { openApp, FARM } = require("./helpers/fake-app.js");
+  const inDays = (days) => new Date(Date.now() + days * 864e5).toISOString();
+  const app = await openApp({ plan: "pro", planExpiresAt: inDays(5), localhost: true, tables: {
+    crop_fields: [], crops: [{ farm_id: FARM, extra: {}, created_at: "2026-11-16T19:00:12Z", updated_at: "2026-11-16T19:00:12Z", id: "5d7492ff-3d07-4d1e-b130-46328f7be173", name: "Tomatoes", variety: "", type: "Vegetable", status: "Growing", field_id: null, planted_date: "2026-11-16", harvest_date: inDays(3).slice(0, 10), planting_season_id: null, related_record: "", notes: "" }] } });
+  try {
+    await app.go("#/reminders");
+    await app.sleep(300);
+    const items = [...app.document.querySelectorAll(".reminder-item")];
+    const plan = items.find((item) => /Paid plan ends/.test(item.textContent));
+    const crop = items.find((item) => /Tomatoes/.test(item.textContent));
+    assert.ok(plan && crop, "both reminders are listed");
+    assert.equal(plan.querySelector(".reminder-delete"), null, "nothing to delete for the plan");
+    assert.ok(crop.querySelector(".reminder-delete"), "a crop can still be deleted from its reminder");
+    assert.ok(crop.querySelector("[data-action='complete-harvest']"));
+  } finally { app.close(); }
+});
