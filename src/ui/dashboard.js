@@ -26,7 +26,6 @@ function renderDashboard() {
       <div class="form-actions"><button class="button button-green" type="button" data-action="export-all">Download a backup file</button>
       <button class="button button-quiet" type="button" data-action="snooze-backup-reminder">Remind me later</button></div>
     </section>` : ""}
-    ${renderDashboardReminders()}
     <section class="weather-section" aria-labelledby="weather-heading">${renderWeatherCards()}</section>
     <section class="dashboard-section overview-section" aria-labelledby="overview-heading">
       <div class="section-heading-row"><div><p class="eyebrow">FARM SUMMARY</p><h2 class="section-title" id="overview-heading"><span class="overview-chart-icon" aria-hidden="true"><i></i><i></i><i></i></span>Farm Overview</h2></div><span class="overview-period">Live counts</span></div>

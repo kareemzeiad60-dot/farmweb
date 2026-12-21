@@ -356,8 +356,8 @@ Not translated yet: the landing page, About, Terms, Privacy and Plans pages (the
 
 ## Reminders
 
-The bell in the top bar shows how many things are overdue or coming up, and `#/reminders` lists them. The dashboard
-shows the first five. They are worked out from the records each time (nothing extra is stored):
+The bell in the top bar shows how many things are overdue or coming up, and `#/reminders` lists them.
+They are worked out from the records each time (nothing extra is stored):
 
 - tasks that are not complete, by due date (the owner, managers and local mode see all tasks; others see the tasks
   assigned to them),
