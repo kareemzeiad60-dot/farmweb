@@ -115,3 +115,17 @@ Object.assign(window.FIELDWISE_AR.texts, {
 
 // ---- Holidays follow the farm's country ----
 Object.assign(window.FIELDWISE_AR.texts, { "{} public holidays": "الإجازات الرسمية في {1}" });
+
+// ---- Dashboard figures ----
+Object.assign(window.FIELDWISE_AR.texts, {
+  "Net this month": "صافي هذا الشهر", "Income minus expenses": "الإيرادات ناقص المصروفات", "Nothing overdue": "لا شيء متأخر",
+  "Active crops": "المحاصيل الحالية", "Not yet harvested": "لم تُحصد بعد", "Registered livestock": "الحيوانات المسجّلة",
+  "Income and expenses": "الإيرادات والمصروفات", "Expenses": "المصروفات", "Task progress": "تقدّم المهام",
+});
+
+// ---- Dashboard ----
+Object.assign(window.FIELDWISE_AR.texts, {
+  "Farm summary": "ملخص المزرعة", "Active crops": "المحاصيل النشطة", "FINANCE": "المالية", "TASKS": "المهام",
+  "Income and expenses": "الإيرادات والمصروفات", "View all": "عرض الكل", "Income this month": "إيرادات هذا الشهر",
+  "Expenses this month": "مصروفات هذا الشهر", "Task progress": "تقدّم المهام", "No tasks yet.": "لا توجد مهام بعد.",
+});

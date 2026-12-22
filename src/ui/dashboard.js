@@ -1,5 +1,68 @@
 // Dashboard page.
 
+// Figures for the top of the dashboard, worked out from the records.
+function dashboardFigures(today = localIsoDate()) {
+  const months = [];
+  for (let back = 5; back >= 0; back -= 1) {
+    const date = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 - back, 1));
+    months.push({ key: date.toISOString().slice(0, 7), date, income: 0, expense: 0 });
+  }
+  for (const record of store["financial-records"]) {
+    const month = months.find((item) => item.key === String(record.date || "").slice(0, 7));
+    if (month) month[record.type === "Expense" ? "expense" : "income"] += Number(record.amount) || 0;
+  }
+  const open = store.tasks.filter((task) => task.status !== "Complete");
+  return {
+    months,
+    current: months[months.length - 1],
+    open: open.length,
+    overdue: open.filter((task) => task.dueDate && task.dueDate < today).length,
+    progress: open.filter((task) => task.status === "In progress").length,
+    done: store.tasks.length - open.length,
+    crops: store.crops.filter((crop) => crop.status !== "Harvested").length,
+    animals: store.animals.length,
+  };
+}
+
+function renderKpi(href, label, value, note, tone = "") {
+  return `<a class="dash-kpi ${tone}" href="${href}"><span class="dash-label">${label}</span><strong translate="no">${escapeHtml(value)}</strong><small>${note}</small></a>`;
+}
+
+function renderDashboardFigures() {
+  const data = dashboardFigures();
+  const money = (value) => `${Math.round(value).toLocaleString(uiLocale())} ${farmProfile.currency}`;
+  const net = data.current.income - data.current.expense;
+  const top = Math.max(1, ...data.months.flatMap((month) => [month.income, month.expense]));
+  const monthName = new Intl.DateTimeFormat(uiLocale(), { month: "short", timeZone: "UTC" });
+  const bar = (kind, value) => `<span class="dash-bar ${kind}" style="height:${Math.round((value / top) * 100)}%" title="${escapeHtml(money(value))}"></span>`;
+  const total = Math.max(1, store.tasks.length);
+  const rows = [["Not started", data.open - data.progress, "idle"], ["In progress", data.progress, "busy"], ["Complete", data.done, "done"]];
+  return `
+    <section class="dash-kpis">
+      ${renderKpi("#/financial-records", "Net this month", money(net), "Income minus expenses", net < 0 ? "bad" : "good")}
+      ${renderKpi("#/tasks", "Open tasks", String(data.open), data.overdue ? `<span translate="no">${data.overdue}</span> <span>overdue</span>` : "Nothing overdue", data.overdue ? "bad" : "")}
+      ${renderKpi("#/crops", "Active crops", String(data.crops), "Not yet harvested")}
+      ${renderKpi("#/animals", "Animals", String(data.animals), "Registered livestock")}
+    </section>
+    <div class="dash-charts">
+      <section class="panel-card dash-card" aria-label="Income and expenses">
+        <div class="dash-head"><h2>Income and expenses</h2><p class="dash-legend"><span class="key income">Income</span><span class="key expense">Expenses</span></p></div>
+        <div class="dash-chart">${data.months.map((month) => `<div class="dash-month"><div class="dash-bars">${bar("income", month.income)}${bar("expense", month.expense)}</div><small translate="no">${escapeHtml(monthName.format(month.date))}</small></div>`).join("")}</div>
+      </section>
+      <section class="panel-card dash-card">
+        <div class="dash-head"><h2>Task progress</h2></div>
+        ${rows.map(([label, count, kind]) => `<div class="dash-progress"><span>${label}</span><b translate="no">${count}</b><i><em class="${kind}" style="width:${Math.round((count / total) * 100)}%"></em></i></div>`).join("")}
+      </section>
+    </div>`;
+}
+
+// Farm summary: what the farm holds, one number per part, each opening its list.
+function renderFarmSummary() {
+  const cards = [["crop-fields", "Crop fields"], ["planting-seasons", "Planting Seasons"], ["bee-hives", "Beehives"], ["equipment", "Equipment"], ["farm-workers", "Farm Workers"]];
+  return `<section class="dash-summary" aria-label="Farm summary"><h2 class="section-title">Farm summary</h2><div class="dash-counts">${cards.map(([id, label]) => `
+    <a class="panel-card dash-count" href="#/${id}">${navigationIcon(id)}<span>${label}</span><strong translate="no">${store[id].length}</strong></a>`).join("")}</div></section>`;
+}
+
 function renderDashboard() {
   const canEdit = canEditRecords();
   const recent = resources.filter((resource) => resource.id !== "users").flatMap((resource) => store[resource.id].map((record) => ({
@@ -17,6 +80,8 @@ function renderDashboard() {
       <div class="form-actions"><button class="button button-green" type="button" data-action="export-all">Download a backup file</button>
       <button class="button button-quiet" type="button" data-action="snooze-backup-reminder">Remind me later</button></div>
     </section>` : ""}
+    ${renderDashboardFigures()}
+    ${renderFarmSummary()}
     <div class="dashboard-columns">
       <section class="panel-card recent-card">
         <div class="card-heading"><div><p class="eyebrow">LATEST CHANGES</p><h2>Recent records</h2></div><a class="text-link" href="#/tasks">View tasks</a></div>
