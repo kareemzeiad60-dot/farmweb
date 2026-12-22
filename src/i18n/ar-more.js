@@ -129,3 +129,5 @@ Object.assign(window.FIELDWISE_AR.texts, {
   "Income and expenses": "الإيرادات والمصروفات", "View all": "عرض الكل", "Income this month": "إيرادات هذا الشهر",
   "Expenses this month": "مصروفات هذا الشهر", "Task progress": "تقدّم المهام", "No tasks yet.": "لا توجد مهام بعد.",
 });
+
+Object.assign(window.FIELDWISE_AR.texts, { "Sowing periods": "فترات الزراعة", "People on the farm": "العاملون في المزرعة" });
