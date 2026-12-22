@@ -934,3 +934,40 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 .panel-card.backup-reminder { padding: 18px 20px; }
 .backup-reminder .eyebrow { margin-top: 0; }
 .backup-reminder .form-actions { margin: 0; padding: 0; border: 0; }
+
+/* Dashboard figures: four numbers, a six-month money chart and task progress */
+.dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 12px; }
+.dash-kpi { display: grid; gap: 6px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; color: inherit; text-decoration: none; }
+.dash-kpi:hover { border-color: #4ade80; }
+.dash-label, .dash-kpi small { color: var(--muted); font-size: 12px; }
+.dash-kpi strong { font-size: 26px; line-height: 1.1; }
+.dash-kpi.good strong { color: #4ade80; }
+.dash-kpi.bad strong { color: #f87171; }
+.dash-charts { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 16px; }
+.dash-card { padding: 18px 20px; }
+.dash-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.dash-head h2 { margin: 0 0 14px; font-size: 15px; }
+.dash-legend { display: flex; gap: 14px; margin: 0; color: var(--muted); font-size: 12px; }
+.key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 2px; background: #4ade80; }
+.key.expense::before { background: #f59e0b; }
+.dash-chart { display: flex; gap: 8px; height: 170px; }
+.dash-month { flex: 1; display: grid; grid-template-rows: 1fr auto; gap: 6px; text-align: center; color: var(--muted); }
+.dash-bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; min-height: 0; border-bottom: 1px solid var(--border); }
+.dash-bar { width: 38%; max-width: 22px; border-radius: 4px 4px 0 0; }
+.dash-bar.income { background: #4ade80; }
+.dash-bar.expense { background: #f59e0b; }
+.dash-progress { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-bottom: 16px; font-size: 13px; }
+.dash-progress i { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 99px; background: var(--border); }
+.dash-progress em { display: block; height: 100%; background: #94a3b8; }
+.dash-progress em.busy { background: #60a5fa; }
+.dash-progress em.done { background: #4ade80; }
+@media (max-width: 1100px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-charts { grid-template-columns: 1fr; } }
+
+/* Dashboard: farm summary row */
+.dash-summary { margin-bottom: 16px; }
+.dash-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+.panel-card.dash-count { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: inherit; text-decoration: none; font-size: 13px; }
+.dash-count svg { width: 18px; height: 18px; flex: none; }
+.dash-count strong { margin-inline-start: auto; font-size: 20px; }
+.dash-count:hover { border-color: var(--muted); }
+.dashboard-columns { grid-template-columns: 1fr; } /* recent records is the only card in this row */
