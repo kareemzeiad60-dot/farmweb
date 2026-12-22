@@ -24,8 +24,21 @@ function dashboardFigures(today = localIsoDate()) {
   };
 }
 
+// Same card as the summary on the list pages: icon box, label, big number, short description.
+function renderStatLink(classes, href, tone, icon, label, value, note) {
+  return `<a class="record-stat-card ${classes}" href="${href}"><span class="record-stat-icon ${tone}" aria-hidden="true">${icon}</span>
+    <span class="record-stat-copy"><span class="record-stat-label">${label}</span><strong translate="no">${escapeHtml(value)}</strong><span class="record-stat-description">${note}</span></span></a>`;
+}
+
 function renderKpi(href, label, value, note, tone = "") {
-  return `<a class="dash-kpi ${tone}" href="${href}"><span class="dash-label">${label}</span><strong translate="no">${escapeHtml(value)}</strong><small>${note}</small></a>`;
+  const icons = {
+    "#/financial-records": ["active", '<path d="M5 19 19 5M9 5h10v10"/>'],
+    "#/tasks": ["attention", '<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/>'],
+    "#/crops": ["active", '<path d="m5 12 4 4L19 6"/>'],
+    "#/animals": ["total", '<path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 13h8"/>'],
+  };
+  const [iconTone, path] = icons[href];
+  return renderStatLink(`dash-kpi ${tone}`, href, iconTone, `<svg viewBox="0 0 24 24">${path}</svg>`, label, value, note);
 }
 
 function renderDashboardFigures() {
@@ -38,7 +51,7 @@ function renderDashboardFigures() {
   const total = Math.max(1, store.tasks.length);
   const rows = [["Not started", data.open - data.progress, "idle"], ["In progress", data.progress, "busy"], ["Complete", data.done, "done"]];
   return `
-    <section class="dash-kpis">
+    <section class="record-stats-grid dash-kpis">
       ${renderKpi("#/financial-records", "Net this month", money(net), "Income minus expenses", net < 0 ? "bad" : "good")}
       ${renderKpi("#/tasks", "Open tasks", String(data.open), data.overdue ? `<span translate="no">${data.overdue}</span> <span>overdue</span>` : "Nothing overdue", data.overdue ? "bad" : "")}
       ${renderKpi("#/crops", "Active crops", String(data.crops), "Not yet harvested")}
@@ -58,9 +71,12 @@ function renderDashboardFigures() {
 
 // Farm summary: what the farm holds, one number per part, each opening its list.
 function renderFarmSummary() {
-  const cards = [["crop-fields", "Crop fields"], ["planting-seasons", "Planting Seasons"], ["bee-hives", "Beehives"], ["equipment", "Equipment"], ["farm-workers", "Farm Workers"]];
-  return `<section class="dash-summary" aria-label="Farm summary"><h2 class="section-title">Farm summary</h2><div class="dash-counts">${cards.map(([id, label]) => `
-    <a class="panel-card dash-count" href="#/${id}">${navigationIcon(id)}<span>${label}</span><strong translate="no">${store[id].length}</strong></a>`).join("")}</div></section>`;
+  const cards = [
+    ["crop-fields", "Crop fields", "Areas under cultivation"], ["planting-seasons", "Planting Seasons", "Sowing periods"],
+    ["bee-hives", "Beehives", "Apiary locations"], ["equipment", "Equipment", "Machines and implements"], ["farm-workers", "Farm Workers", "People on the farm"],
+  ];
+  return `<section class="dash-summary" aria-label="Farm summary"><h2 class="section-title">Farm summary</h2><div class="record-stats-grid dash-counts">${cards.map(([id, label, note]) =>
+    renderStatLink("dash-count", `#/${id}`, "total", navigationIcon(id), label, String(store[id].length), note)).join("")}</div></section>`;
 }
 
 function renderDashboard() {

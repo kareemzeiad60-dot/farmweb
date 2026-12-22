@@ -936,13 +936,6 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 .backup-reminder .form-actions { margin: 0; padding: 0; border: 0; }
 
 /* Dashboard figures: four numbers, a six-month money chart and task progress */
-.dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 12px; }
-.dash-kpi { display: grid; gap: 6px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; color: inherit; text-decoration: none; }
-.dash-kpi:hover { border-color: #4ade80; }
-.dash-label, .dash-kpi small { color: var(--muted); font-size: 12px; }
-.dash-kpi strong { font-size: 26px; line-height: 1.1; }
-.dash-kpi.good strong { color: #4ade80; }
-.dash-kpi.bad strong { color: #f87171; }
 .dash-charts { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 16px; }
 .dash-card { padding: 18px 20px; }
 .dash-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
@@ -965,9 +958,13 @@ h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.7px; }
 
 /* Dashboard: farm summary row */
 .dash-summary { margin-bottom: 16px; }
-.dash-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
-.panel-card.dash-count { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: inherit; text-decoration: none; font-size: 13px; }
-.dash-count svg { width: 18px; height: 18px; flex: none; }
-.dash-count strong { margin-inline-start: auto; font-size: 20px; }
-.dash-count:hover { border-color: var(--muted); }
 .dashboard-columns { grid-template-columns: 1fr; } /* recent records is the only card in this row */
+
+/* Dashboard cards use the list pages' summary card; they are links, and five of them wrap */
+a.record-stat-card { color: inherit; text-decoration: none; text-align: start; }
+.record-stats-grid.dash-kpis { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); margin-bottom: 16px; }
+.record-stats-grid.dash-counts { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); margin-bottom: 16px; }
+.dash-counts { margin-top: 10px; }
+.record-stat-card.good .record-stat-copy strong { color: #4ade80; }
+.record-stat-card.bad .record-stat-copy strong { color: #f87171; }
+.dash-kpi .record-stat-copy strong { font-size: 21px; white-space: nowrap; } /* money stays on one line */
