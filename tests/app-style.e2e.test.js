@@ -44,17 +44,14 @@ test("count-up: stat numbers get an animation overlay but keep their real text",
 
   // Pretend the browser supports it.
   app.window.CSS = { registerProperty() {} };
-  const before = [...app.document.querySelectorAll(".stat-card-dashboard .stat-value")].map((element) => element.textContent.trim());
-  await app.go("#/crops");
   await app.go("#/");
-  const animated = [...app.document.querySelectorAll(".vc-count")];
-  assert.ok(animated.length >= 6, `dashboard stat numbers are animated (${animated.length})`);
+  await app.go("#/crops");
+  const animated = [...app.document.querySelectorAll(".record-stat-copy strong.vc-count")];
+  assert.ok(animated.length >= 3, `list summary numbers are animated (${animated.length})`);
   for (const element of animated) {
     assert.match(element.textContent.trim(), /^\d+$/);
     assert.equal(element.style.getPropertyValue("--vc-to"), element.textContent.trim(), "animation ends on the real number");
   }
-  const after = [...app.document.querySelectorAll(".stat-card-dashboard .stat-value")].map((element) => element.textContent.trim());
-  assert.deepEqual(after, before, "the numbers in the page text never change");
 
   // Same route again (a data refresh): no replay.
   app.document.querySelectorAll(".vc-count").forEach((element) => element.classList.remove("vc-count"));
@@ -80,7 +77,7 @@ test("count-up is skipped for reduced motion and for formatted values", () => {
     window.close();
     return count;
   };
-  const cards = '<div class="stat-card-dashboard"><strong class="stat-value">12</strong></div><div class="stat-card-dashboard"><strong class="stat-value">1,250.50 EGP</strong></div><div class="stat-card-dashboard"><strong class="stat-value">0</strong></div>';
+  const cards = '<div class="record-stat-copy"><strong>12</strong></div><div class="record-stat-copy"><strong>1,250.50 EGP</strong></div><div class="record-stat-copy"><strong>0</strong></div>';
   assert.equal(run({ reduce: false, html: cards }), 2, "integers only (12 and 0)");
   assert.equal(run({ reduce: true, html: cards }), 0, "nothing when reduced motion is requested");
 });

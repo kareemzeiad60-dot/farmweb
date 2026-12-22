@@ -63,10 +63,6 @@ document.addEventListener("click", (event) => {
     action.setAttribute("aria-expanded", String(open));
     return;
   }
-  if (action.dataset.action === "refresh-weather") {
-    void refreshWeather();
-    return;
-  }
   if (action.dataset.action === "delete") {
     deleteRecord(action.dataset.resource, action.dataset.id).catch((error) => {
       console.error("Could not delete the farm record.", error);

@@ -130,30 +130,6 @@
     "Section": "القسم", "(deleted)": "(محذوف)", "Excel file downloaded · {} {}.": "تم تنزيل ملف إكسل · {1} {2}.",
     "Escape": "Escape",
 
-    // ---- Weather ----
-    "Clear sky": "سماء صافية", "Mainly clear": "صافية غالبًا", "Partly cloudy": "غائم جزئيًا", "Overcast": "غائم كليًا", "Fog": "ضباب", "Rime fog": "ضباب متجمد",
-    "Light drizzle": "رذاذ خفيف", "Drizzle": "رذاذ", "Dense drizzle": "رذاذ كثيف", "Freezing drizzle": "رذاذ متجمد", "Heavy freezing drizzle": "رذاذ متجمد كثيف",
-    "Light rain": "مطر خفيف", "Rain": "مطر", "Heavy rain": "مطر غزير", "Freezing rain": "مطر متجمد", "Heavy freezing rain": "مطر متجمد غزير",
-    "Light snow": "ثلج خفيف", "Snow": "ثلج", "Heavy snow": "ثلج كثيف", "Snow grains": "حبيبات ثلج", "Rain showers": "زخات مطر", "Heavy showers": "زخات غزيرة",
-    "Violent showers": "زخات عنيفة", "Snow showers": "زخات ثلج", "Heavy snow showers": "زخات ثلج كثيفة", "Thunderstorm": "عاصفة رعدية",
-    "Thunderstorm with hail": "عاصفة رعدية مع برَد", "Heavy thunderstorm with hail": "عاصفة رعدية شديدة مع برَد", "Conditions unavailable": "حالة الطقس غير متاحة",
-    "Loading regional forecast…": "جارٍ تحميل توقعات المنطقة…", "Weather data unavailable": "بيانات الطقس غير متاحة", "Refresh weather forecast": "تحديث توقعات الطقس",
-    "Current weather details": "تفاصيل الطقس الحالي", "Today": "اليوم", "Tomorrow": "غدًا", "Forecast unavailable": "التوقعات غير متاحة", "Forecast loading": "جارٍ تحميل التوقعات",
-    "Check your connection and try again.": "تحقق من اتصالك وحاول مرة أخرى.", "Fetching the local forecast…": "جارٍ جلب التوقعات المحلية…",
-    "A local insight will appear when the regional forecast is available.": "ستظهر ملاحظة محلية عند توفر توقعات المنطقة.",
-    "Loading a field-work insight for your selected region.": "جارٍ تحميل ملاحظة عن العمل الحقلي لمنطقتك.",
-    "Open-Meteo returned an incomplete forecast.": "أعادت الخدمة توقعات غير مكتملة.", "Could not load the regional weather forecast.": "تعذّر تحميل توقعات طقس المنطقة.",
-    "Weather Forecast": "توقعات الطقس", "Refresh": "تحديث", "Current Conditions": "الحالة الحالية", "{} · Open-Meteo": "{1} · Open-Meteo",
-    "Humidity": "الرطوبة", "Wind": "الرياح", "Condition": "الحالة", "3-day forecast": "توقعات 3 أيام", "Farming Insight": "ملاحظة زراعية",
-    "{} mm of rain is forecast today. Review soil moisture before scheduling irrigation.": "من المتوقع هطول {1} مم من المطر اليوم. راجع رطوبة التربة قبل جدولة الري.",
-    "Winds may reach {} km/h today. Review conditions before spraying or other wind-sensitive field work.": "قد تصل سرعة الرياح إلى {1} كم/س اليوم. راجع الظروف قبل الرش أو أي عمل حقلي يتأثر بالرياح.",
-    "A high of {}°C is forecast today. Consider heat exposure when planning field work.": "من المتوقع أن تبلغ الحرارة العظمى {1}°م اليوم. ضع التعرّض للحرارة في اعتبارك عند تخطيط العمل الحقلي.",
-    "Forecast for {} is ready. Check soil moisture before your next irrigation.": "توقعات {1} جاهزة. تحقق من رطوبة التربة قبل الري القادم.",
-    "Open-Meteo returned HTTP {}.": "أعادت خدمة الطقس الخطأ HTTP {1}.", "Enter a farm address in Farm profile before saving.": "أدخل عنوان المزرعة في ملف المزرعة قبل الحفظ.",
-    "Could not load weather from the farm profile location.": "تعذّر تحميل الطقس من موقع ملف المزرعة.", "Could not resolve the farm location.": "تعذّر تحديد موقع المزرعة.",
-    "Could not look up the profile location. {}": "تعذّر البحث عن موقع الملف. {1}", "Could not load weather for the farm location: {}": "تعذّر تحميل الطقس لموقع المزرعة: {1}",
-    "The location service returned invalid coordinates.": "أعادت خدمة المواقع إحداثيات غير صالحة.", "Open-Meteo geocoding failed.": "فشل تحديد الموقع الجغرافي.",
-    "Open-Meteo geocoding returned HTTP {}.": "أعادت خدمة تحديد الموقع الخطأ HTTP {1}.",
   });
 
   // Day counts need Arabic number words, so they are matched with patterns.

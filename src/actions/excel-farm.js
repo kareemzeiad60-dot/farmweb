@@ -16,8 +16,6 @@ function excelDetailsSheet() {
     [tr("Slug"), profile.slug || ""],
     [tr("Size"), size || null],
     [tr("Address"), profile.address || null],
-    [tr("Location"), profile.location || null],
-    [tr("Weather region"), farmRegion?.name ? `${farmRegion.name} (${farmRegion.latitude}, ${farmRegion.longitude})` : null],
     [tr("Country"), tr(profile.country || "") || null],
     [tr("Currency"), profile.currency || null],
     [tr("Organic farm"), tr(profile.organic_farm ? "Yes" : "No")],

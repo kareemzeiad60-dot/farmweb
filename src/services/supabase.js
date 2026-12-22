@@ -21,7 +21,7 @@ async function initializeSupabase() {
     farmRegion = loadLocalFarmRegion();
     updateAccountUi();
     render();
-    void refreshWeatherFromFarmProfile().catch(reportFarmWeatherLocationError);
+    void syncRegionFromProfile().catch(reportRegionError);
     return;
   }
 

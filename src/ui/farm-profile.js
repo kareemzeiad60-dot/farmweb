@@ -57,9 +57,8 @@ function renderFarmProfilePage() {
             <label class="form-field" for="profile-size"><span class="field-label">Size</span>
               <input id="profile-size" name="farm_size" type="number" min="0" step="0.01" placeholder="1.00" value="${escapeHtml(profile.farm_size)}">
             </label>
-            <label class="form-field" for="profile-location"><span class="field-label">Location <span class="required-mark">*</span></span>
-              <input id="profile-location" name="location" type="text" maxlength="200" placeholder="Ashmoun, Menofia, EG" value="${escapeHtml(profile.location)}" required>
-              <small>Used to fetch the local weather forecast.</small>
+            <label class="form-field" for="profile-location"><span class="field-label">Address</span>
+              <input id="profile-location" name="location" type="text" maxlength="200" value="${escapeHtml(profile.location)}">
             </label>
             <label class="form-field" for="profile-country"><span class="field-label">Country</span>
               <select id="profile-country" name="country">${countryOptions}</select>
@@ -157,11 +156,9 @@ async function saveFarmProfile(form) {
     ? farms.find((farm) => farm.id === currentFarmId && farm.created_by === currentUser?.id)
     : null;
   if (ownedActiveFarm) update.farm_id = currentFarmId;
-  const resolvedProfileLocation = await resolveFarmProfileLocation(nextProfile.location, nextProfile.country);
 
   submitButton.disabled = true;
   submitButton.textContent = "Saving…";
-  let weatherUpdateError = null;
   try {
     if (isSupabaseMode) {
       if (!sb || !currentUser) throw new Error("Sign in before saving your farm profile.");
@@ -192,18 +189,12 @@ async function saveFarmProfile(form) {
       updateAccountUi();
     }
     try {
-      farmRegion = resolvedProfileLocation.location;
-      await refreshRegionData();
+      await syncRegionFromProfile();
     } catch (error) {
-      weatherUpdateError = error;
+      reportRegionError(error);
     }
     renderNavigation("farm-profile");
-    if (weatherUpdateError) {
-      console.error("Farm profile saved, but its weather region could not be updated.", weatherUpdateError);
-      showToast(`Profile saved, but weather could not be updated: ${weatherUpdateError.message || "Unexpected error."}`);
-    } else {
-      showToast("Saved successfully", "success");
-    }
+    showToast("Saved successfully", "success");
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Save changes";

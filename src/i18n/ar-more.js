@@ -31,7 +31,7 @@ Object.assign(window.FIELDWISE_AR.texts, {
     "Equipment service": "صيانة معدة", "Warranty ends": "انتهاء الضمان", "Planting season starts": "بداية موسم الزراعة",
     "Fieldwise · {}": "فيلدوايز · {1}", "Reminders, {} to review": "التذكيرات، {1} للمراجعة",
     "Could not save the reminder settings.": "تعذّر حفظ إعدادات التذكير.", "Could not show the notification.": "تعذّر إظهار الإشعار.",
-    "Ashmoun, Menofia · EG": "أشمون، المنوفية · EG",
+    
   });
   patterns.push(
     [/^Overdue by (\d+) days?$/, (m) => `متأخر بمقدار ${days(m[1])}`],
@@ -59,7 +59,7 @@ Object.assign(window.FIELDWISE_AR.texts, {
 
 // ---- Excel export: farm details, finance summary, reminders, team ----
 Object.assign(window.FIELDWISE_AR.texts, {
-  "Farm details": "بيانات المزرعة", "Detail": "البند", "Value": "القيمة", "Address": "العنوان", "Weather region": "منطقة الطقس",
+  "Farm details": "بيانات المزرعة", "Detail": "البند", "Value": "القيمة", "Address": "العنوان", 
   "Work hours": "ساعات العمل", "Weekly hours": "ساعات العمل الأسبوعية", "Hidden modules": "الوحدات المخفية",
   "Local preview (no account)": "نسخة محلية (بدون حساب)", "Paid plan": "الخطة المدفوعة", "Free plan": "الخطة المجانية",
   "In your account (cloud)": "في حسابك (السحابة)", "Exported by": "صدّره", "Exported on": "تاريخ التصدير",
@@ -112,3 +112,6 @@ Object.assign(window.FIELDWISE_AR.texts, {
 Object.assign(window.FIELDWISE_AR.texts, {
   "Showing {} of {}": "عرض {1} من {2}", "Show {} more": "عرض {1} أخرى",
 });
+
+// ---- Holidays follow the farm's country ----
+Object.assign(window.FIELDWISE_AR.texts, { "{} public holidays": "الإجازات الرسمية في {1}" });
