@@ -77,3 +77,18 @@ test("a short list has no \"show more\" and the Arabic wording works", { timeout
     assert.match(arabic.document.querySelector('[data-action="show-more-records"]').textContent, /عرض 100 أخرى/);
   } finally { arabic.close(); }
 });
+
+test("the green line follows the chosen summary card, in every list", { timeout: 60000 }, async () => {
+  const app = await openLocal({ seed: { tasks: tasks.slice(0, 3) }, hash: "#/tasks" });
+  try {
+    const selected = () => Array.from(app.document.querySelectorAll(".record-stat-card.is-selected"), (card) => card.dataset.statusGroup);
+    for (const route of ["#/tasks", "#/crops", "#/equipment", "#/animals"]) {
+      await app.go(route);
+      assert.deepEqual(selected(), ["all"], route);
+      app.document.querySelector('[data-status-group="attention"]').click();
+      await app.sleep(150);
+      assert.deepEqual(selected(), ["attention"], route);
+      assert.equal(app.document.querySelector(".record-stat-card.is-highlighted"), null);
+    }
+  } finally { app.close(); }
+});

@@ -37,7 +37,7 @@ function renderListStats(resource, state) {
     ${stats.map(([group, label, value, description, icon]) => {
       const selected = group === "all" ? !state.statusGroup : state.statusGroup === group;
       return `
-      <button class="record-stat-card ${icon === "active" ? "is-highlighted" : ""} ${selected ? "is-selected" : ""}" type="button" data-status-group="${group}" aria-pressed="${selected}">
+      <button class="record-stat-card ${selected ? "is-selected" : ""}" type="button" data-status-group="${group}" aria-pressed="${selected}">
         <span class="record-stat-icon ${icon}" aria-hidden="true"><svg viewBox="0 0 24 24">${icons[icon]}</svg></span>
         <span class="record-stat-copy"><span class="record-stat-label">${label}</span><strong>${value}</strong><span class="record-stat-description">${description}</span></span>
       </button>
